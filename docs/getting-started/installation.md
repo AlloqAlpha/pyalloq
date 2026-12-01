@@ -55,7 +55,7 @@ cd pyalloq
 uv sync --all-extras
 ```
 
-This installs `pyalloq`, `pyalloq-core`, `pyalloq-backtest`, `pyalloq-data-connector`, `pyalloq-features`, `pyalloq-simulation`, and `pyalloq-viz` as editable workspace packages.
+This installs `pyalloq`, `pyalloq-core`, `pyalloq-backtest`, `pyalloq-data-connector`, `pyalloq-features`, `pyalloq-simulation`, `pyalloq-viz`, and `pyalloq-agents` as editable workspace packages.
 
 ---
 
@@ -66,6 +66,12 @@ This installs `pyalloq`, `pyalloq-core`, `pyalloq-backtest`, `pyalloq-data-conne
 | `[dl]` | `torch>=2.0`, `timesfm==3.0.1` | Deep learning & foundation model estimators |
 | `[rl]` | `stable-baselines3`, `gymnasium` | Reinforcement learning allocators |
 | `[all-ml]` | All of the above | Full ML stack |
+| `pyalloq-agents[openai]` | `openai>=1.40` | Native OpenAI SDK adapter |
+| `pyalloq-agents[gemini]` | `google-genai>=1.0` | Native Google Gemini SDK adapter |
+| `pyalloq-agents[mistral]` | `mistralai>=1.0` | Native Mistral SDK adapter |
+| `pyalloq-agents[langchain]` | `langchain-core>=0.3` | LangChain runnable/chat adapter |
+| `pyalloq-agents[pydantic-ai]` | `pydantic-ai>=0.1` | Pydantic AI agent adapter |
+| `pyalloq-agents[all-providers]` | All BYOM provider SDKs | Multi-provider evaluation suites |
 
 To use Mistral AI's **Timestral** foundation models (`TimestralUnivariateReturnEstimator`, `TimestralMultivariateReturnEstimator`, `TimestralUnivariateViewGenerator`, `TimestralMultivariateViewGenerator`), install the standalone inference library from GitHub alongside `pyalloq[dl]`:
 
@@ -79,6 +85,7 @@ pip install git+https://github.com/mistralai/timestral.git
 
 ```python
 import pyalloq
+import pyalloq_agents
 import pyalloq_core
 import pyalloq_backtest
 import pyalloq_data_connector

@@ -129,6 +129,10 @@ nav:
       - user-guide/feature-engineering.md
       - user-guide/monte-carlo-simulation.md
       - user-guide/visualization.md
+      - user-guide/agents.md
+      - user-guide/agents-byom.md
+      - user-guide/agents-leakage-and-limitations.md
+      - user-guide/agents-concurrency.md
   - Mathematics:
       - mathematics/notation-glossary.md
       - mathematics/portfolio-theory.md
@@ -140,6 +144,7 @@ nav:
       - mathematics/reinforcement-learning.md
       - mathematics/robust-and-regime-optimization.md
       - mathematics/attribution-and-dsr.md
+      - mathematics/agentic-portfolio-optimization.md
   - References:
       - references/papers.md
   - API Reference:
@@ -153,3 +158,4 @@ nav:
       - api/features.md
       - api/simulation.md
       - api/viz.md
+      - api/agents.md

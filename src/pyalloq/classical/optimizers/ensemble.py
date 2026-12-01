@@ -294,6 +294,11 @@ class EnsembleAllocator(BaseAllocator):
                 asset_returns=sub_ret_np[-w_eval:] if w_eval >= 2 else sub_ret_np,
                 baseline_index=anchor_idx,
                 anchor_index=anchor_idx,
+                data=sub_data,
+                child_names=child_names,
+                decision_time=data.prices.index[-1]
+                if len(data.prices.index) > 0
+                else None,
             )
 
         self._last_meta_weights = alpha_t.copy()

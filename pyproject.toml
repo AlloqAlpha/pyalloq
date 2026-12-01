@@ -59,6 +59,7 @@ dev = [
     "types-requests>=2",
     "types-setuptools>=75",
     "scipy-stubs>=1.17.1.5",
+    "import-linter>=2.0",
 ]
 
 [project.optional-dependencies]
@@ -115,9 +116,23 @@ module = [
     "plotly.*",
     "seaborn.*",
     "gymnasium.*",
-    "stable_baselines3.*"
+    "stable_baselines3.*",
+    "pydantic_ai.*",
+    "langchain_core.*",
+    "openai.*",
+    "google.*",
+    "google.genai.*",
+    "mistralai.*",
+    "transformers.*"
 ]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["pyalloq_agents.*"]
+disallow_untyped_defs = true
+warn_return_any = true
+no_implicit_optional = true
+strict_equality = true
 
 [[tool.mypy.overrides]]
 module = [
@@ -166,10 +181,25 @@ markers = [
   "rl: reinforcement learning tests requiring gymnasium/sb3",
   "integration: end-to-end integration workflows",
   "network: tests that require network access",
+  "providers: transport-mocked contract tests for optional provider SDKs",
+  "live_llm: opt-in live LLM API smoke tests requiring API keys",
 ]
 filterwarnings = [
   "ignore::DeprecationWarning",
   "ignore::UserWarning",
+]
+
+[tool.importlinter]
+root_packages = ["pyalloq_agents"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "pyalloq_agents must not import pyalloq umbrella"
+type = "forbidden"
+source_modules = ["pyalloq_agents"]
+forbidden_modules = ["pyalloq"]
+ignore_imports = [
+  "pyalloq_agents.translators.ips -> pyalloq",
 ]
 
 [tool.coverage.run]
