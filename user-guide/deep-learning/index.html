@@ -1350,10 +1350,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-self-supervised-market-world-model-marketjepa" class="md-nav__link">
+  <a href="#6-unified-3-stage-world-model-pipeline-marketjepa-deephedging-ppo" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Self-Supervised Market World Model (MarketJEPA)
+        6. Unified 3-Stage World-Model Pipeline (MarketJEPA -&gt; DeepHedging -&gt; PPO)
       
     </span>
   </a>
@@ -2809,10 +2809,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-self-supervised-market-world-model-marketjepa" class="md-nav__link">
+  <a href="#6-unified-3-stage-world-model-pipeline-marketjepa-deephedging-ppo" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Self-Supervised Market World Model (MarketJEPA)
+        6. Unified 3-Stage World-Model Pipeline (MarketJEPA -&gt; DeepHedging -&gt; PPO)
       
     </span>
   </a>
@@ -3046,8 +3046,39 @@
 </span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">allocator</span> <span class="o">=</span> <span class="n">IPMOAllocator</span><span class="p">(</span><span class="n">predictor</span><span class="o">=</span><span class="n">predictor</span><span class="p">,</span> <span class="n">mdfp_layer</span><span class="o">=</span><span class="n">mdfp_layer</span><span class="p">,</span> <span class="n">lookback_window</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
 </span></code></pre></div>
 <hr />
-<h2 id="6-self-supervised-market-world-model-marketjepa">6. Self-Supervised Market World Model (<code>MarketJEPA</code>)<a class="headerlink" href="#6-self-supervised-market-world-model-marketjepa" title="Permanent link">&para;</a></h2>
-<p><code>MarketJEPA</code> implements a Joint-Embedding Predictive Architecture over <code>SetTransformerBackbone</code> with an EMA target encoder (<span class="arithmatex">\(\xi \leftarrow \tau \xi + (1-\tau)\theta\)</span>), <code>LatentPredictor</code>, and mask-aware <code>VICRegLoss</code> (invariance + variance hinge + covariance decorrelation). Pretrain <code>MarketJEPA</code> on unlabeled multi-asset panels, then transfer its backbone weights into <code>SetTransformerCovarianceNet</code> or <code>SetTransformerPolicyNet</code>.</p>
+<h2 id="6-unified-3-stage-world-model-pipeline-marketjepa-deephedging-ppo">6. Unified 3-Stage World-Model Pipeline (<code>MarketJEPA</code> -&gt; <code>DeepHedging</code> -&gt; <code>PPO</code>)<a class="headerlink" href="#6-unified-3-stage-world-model-pipeline-marketjepa-deephedging-ppo" title="Permanent link">&para;</a></h2>
+<p><code>MarketJEPA</code> implements a Joint-Embedding Predictive Architecture over <code>SetTransformerBackbone</code> (<code>ISAB_m</code> + <code>PMA_1</code> <code>[REGIME]</code> token) with an EMA target encoder (<span class="arithmatex">\(\xi \leftarrow \tau \xi + (1-\tau)\theta\)</span>), horizon-conditioned <code>LatentPredictor</code>, and mask-aware <code>VICRegLoss</code>.</p>
+<p>Use <code>ThreeStageWorldModelPipeline</code> (or wire each stage manually) so a single size-invariant representation progresses cleanly across all three institutional regimes:</p>
+<ol>
+<li><strong>Stage 1 (<code>JEPAPretrainer</code>)</strong>: Self-supervised multi-horizon <code>VICRegLoss</code> pretraining on strict PiT train slices (with optional <code>ScenarioMarketData</code> stress paths and trailing historical warmup splicing via <code>FeaturePipeline</code>) plus cosine EMA target updates.</li>
+<li><strong>Stage 2 (<code>DeepHedgingTrajectoryTrainer</code>)</strong>: Transfers <code>context_encoder</code> into <code>MarketJEPAPolicy</code> / <code>SetTransformerPolicyNet.from_jepa(...)</code> and optimizes pathwise net-of-cost risk (<code>"entropic"</code>, <code>"evar"</code>, <code>"sharpe"</code>, <code>"cvar"</code>) over 4D features, ragged tradability masks (with delisting liquidation conservation), and <code>TorchCostAdapter</code>.</li>
+<li><strong>Stage 3 (<code>SB3PortfolioAgent</code>)</strong>: Fine-tunes the shared <code>PMA_1</code> critic <span class="arithmatex">\(V_\psi(z_t^{[\text{REGIME}]})\)</span> and Masked Dirichlet actor inside <code>POMDPPortfolioEnv</code> using GAE(<span class="arithmatex">\(\lambda\)</span>), critic warmup, and active-subspace KL anchoring back to Stage 2 weights.</li>
+</ol>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyalloq_backtest</span><span class="w"> </span><span class="kn">import</span> <span class="n">FlatBpsCostModel</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyalloq_features</span><span class="w"> </span><span class="kn">import</span> <span class="n">FeaturePipeline</span><span class="p">,</span> <span class="n">LogSignatureTransformer</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyalloq_simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReactionDiffusionGenerator</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyalloq.dl</span><span class="w"> </span><span class="kn">import</span> <span class="n">MarketJEPAPolicy</span><span class="p">,</span> <span class="n">ThreeStageWorldModelPipeline</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">feat_pipe</span> <span class="o">=</span> <span class="n">FeaturePipeline</span><span class="p">()</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">LogSignatureTransformer</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">scen_gen</span> <span class="o">=</span> <span class="n">ReactionDiffusionGenerator</span><span class="p">()</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">scen_gen</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_data</span><span class="p">)</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">stress</span> <span class="o">=</span> <span class="n">scen_gen</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">n_paths</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">40</span><span class="p">)</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="n">wm</span> <span class="o">=</span> <span class="n">ThreeStageWorldModelPipeline</span><span class="p">(</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="n">lookback_window</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="n">horizons</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    <span class="n">mandate</span><span class="o">=</span><span class="s2">&quot;masked_dirichlet&quot;</span><span class="p">,</span>  <span class="c1"># or &quot;mdfp&quot; for O(Nm) mirror-descent actor</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>    <span class="n">cost_model</span><span class="o">=</span><span class="n">FlatBpsCostModel</span><span class="p">(</span><span class="n">bps</span><span class="o">=</span><span class="mf">10.0</span><span class="p">),</span>
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>    <span class="n">kl_anchor_coeff</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="p">)</span>
+</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="n">result</span> <span class="o">=</span> <span class="n">wm</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_data</span><span class="p">,</span> <span class="n">scenario_data</span><span class="o">=</span><span class="n">stress</span><span class="p">,</span> <span class="n">feature_pipeline</span><span class="o">=</span><span class="n">feat_pipe</span><span class="p">)</span>
+</span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>
+</span><span id="__span-4-20"><a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="c1"># Persist self-describing checkpoint (config + provenance + weights)</span>
+</span><span id="__span-4-21"><a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="n">result</span><span class="o">.</span><span class="n">policy</span><span class="o">.</span><span class="n">save_checkpoint</span><span class="p">(</span><span class="s2">&quot;artifacts/market_jepa_3stage.pt&quot;</span><span class="p">)</span>
+</span><span id="__span-4-22"><a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="n">reloaded</span> <span class="o">=</span> <span class="n">MarketJEPAPolicy</span><span class="o">.</span><span class="n">load_checkpoint</span><span class="p">(</span><span class="s2">&quot;artifacts/market_jepa_3stage.pt&quot;</span><span class="p">)</span>
+</span><span id="__span-4-23"><a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="n">allocator</span> <span class="o">=</span> <span class="n">wm</span><span class="o">.</span><span class="n">to_allocator</span><span class="p">(</span><span class="n">reloaded</span><span class="p">)</span>
+</span></code></pre></div>
+<p>See <code>scripts/run_three_stage_world_model.py</code> for a full runnable example.</p>
 <hr />
 <h2 id="7-differentiable-loss-functions-summary">7. Differentiable Loss Functions Summary<a class="headerlink" href="#7-differentiable-loss-functions-summary" title="Permanent link">&para;</a></h2>
 <table>

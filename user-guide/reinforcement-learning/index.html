@@ -1411,10 +1411,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#9-masked-dirichlet-settransformer-ppo-sb3portfolioagent" class="md-nav__link">
+  <a href="#9-unified-basepolicynetwork-ppo-stage-2-stage-3-transfer-sb3portfolioagent-rlallocator" class="md-nav__link">
     <span class="md-ellipsis">
       
-        9. Masked-Dirichlet SetTransformer PPO (SB3PortfolioAgent)
+        9. Unified BasePolicyNetwork PPO &amp; Stage 2 -&gt; Stage 3 Transfer (SB3PortfolioAgent &amp; RLAllocator)
       
     </span>
   </a>
@@ -2853,10 +2853,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#9-masked-dirichlet-settransformer-ppo-sb3portfolioagent" class="md-nav__link">
+  <a href="#9-unified-basepolicynetwork-ppo-stage-2-stage-3-transfer-sb3portfolioagent-rlallocator" class="md-nav__link">
     <span class="md-ellipsis">
       
-        9. Masked-Dirichlet SetTransformer PPO (SB3PortfolioAgent)
+        9. Unified BasePolicyNetwork PPO &amp; Stage 2 -&gt; Stage 3 Transfer (SB3PortfolioAgent &amp; RLAllocator)
       
     </span>
   </a>
@@ -3097,24 +3097,27 @@
 </span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="n">pipeline</span> <span class="o">=</span> <span class="n">StrategyPipeline</span><span class="p">(</span><span class="n">allocator</span><span class="o">=</span><span class="n">emv_alloc</span><span class="p">)</span>
 </span></code></pre></div>
 <hr />
-<h2 id="9-masked-dirichlet-settransformer-ppo-sb3portfolioagent">9. Masked-Dirichlet SetTransformer PPO (<code>SB3PortfolioAgent</code>)<a class="headerlink" href="#9-masked-dirichlet-settransformer-ppo-sb3portfolioagent" title="Permanent link">&para;</a></h2>
-<p>When <code>policy_backbone="set_transformer"</code> is passed to <code>SB3PortfolioAgent</code>, PyAlloq trains <code>SetTransformerPolicyNet</code> natively over structured <code>POMDPPortfolioEnv</code> <code>Dict</code> observations using <strong>Masked Dirichlet PPO</strong> (preserving permutation equivariance, Point-in-Time tradability masks, and cash-sleeve allocation without flattening observations):</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyalloq.dl.estimators.e2e.models.set_policy</span><span class="w"> </span><span class="kn">import</span> <span class="n">SetTransformerPolicyNet</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyalloq.rl.agents.sb3_wrapper</span><span class="w"> </span><span class="kn">import</span> <span class="n">SB3PortfolioAgent</span>
+<h2 id="9-unified-basepolicynetwork-ppo-stage-2-stage-3-transfer-sb3portfolioagent-rlallocator">9. Unified <code>BasePolicyNetwork</code> PPO &amp; Stage 2 -&gt; Stage 3 Transfer (<code>SB3PortfolioAgent</code> &amp; <code>RLAllocator</code>)<a class="headerlink" href="#9-unified-basepolicynetwork-ppo-stage-2-stage-3-transfer-sb3portfolioagent-rlallocator" title="Permanent link">&para;</a></h2>
+<p>When passed any <code>BasePolicyNetwork</code> via <code>policy_net=...</code> (<code>SetTransformerPolicyNet</code>, <code>MarketJEPAPolicy</code>, <code>ConvTransformerAllocator</code>, <code>TrajectoryPolicyNet</code>, etc.), <code>SB3PortfolioAgent</code> trains over structured <code>POMDPPortfolioEnv</code> <code>Dict</code> observations using <strong>Masked Dirichlet PPO</strong>, <strong>GAE(<span class="arithmatex">\(\lambda\)</span>)</strong>, optional <strong>critic warmup</strong>, and <strong>active-subspace KL anchoring</strong> to preserve Stage 2 turnover smoothness:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyalloq.dl</span><span class="w"> </span><span class="kn">import</span> <span class="n">MarketJEPA</span><span class="p">,</span> <span class="n">MarketJEPAPolicy</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyalloq.rl</span><span class="w"> </span><span class="kn">import</span> <span class="n">RLAllocator</span><span class="p">,</span> <span class="n">SB3PortfolioAgent</span>
 </span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">policy_net</span> <span class="o">=</span> <span class="n">SetTransformerPolicyNet</span><span class="p">(</span>
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">n_features</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    <span class="n">hidden_dim</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="n">mandate</span><span class="o">=</span><span class="s2">&quot;masked_dirichlet&quot;</span><span class="p">,</span>
-</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="n">include_cash</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="p">)</span>
-</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">SB3PortfolioAgent</span><span class="p">(</span>
-</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    <span class="n">env</span><span class="o">=</span><span class="n">pomdp_env</span><span class="p">,</span>
-</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>    <span class="n">algorithm</span><span class="o">=</span><span class="s2">&quot;PPO&quot;</span><span class="p">,</span>
-</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>    <span class="n">policy_backbone</span><span class="o">=</span><span class="s2">&quot;set_transformer&quot;</span><span class="p">,</span>
-</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>    <span class="n">set_policy_net</span><span class="o">=</span><span class="n">policy_net</span><span class="p">,</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">policy_net</span> <span class="o">=</span> <span class="n">MarketJEPAPolicy</span><span class="o">.</span><span class="n">from_jepa</span><span class="p">(</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">pretrained_jepa</span><span class="p">,</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    <span class="n">mandate</span><span class="o">=</span><span class="s2">&quot;masked_dirichlet&quot;</span><span class="p">,</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="n">include_cash</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="p">)</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">SB3PortfolioAgent</span><span class="p">(</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    <span class="n">env</span><span class="o">=</span><span class="n">pomdp_env</span><span class="p">,</span>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    <span class="n">policy_net</span><span class="o">=</span><span class="n">policy_net</span><span class="p">,</span>
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>    <span class="n">gae_lambda</span><span class="o">=</span><span class="mf">0.95</span><span class="p">,</span>
+</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>    <span class="n">critic_warmup_steps</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
+</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>    <span class="n">kl_anchor_coeff</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
 </span><span id="__span-7-15"><a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="p">)</span>
 </span><span id="__span-7-16"><a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="n">agent</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">total_timesteps</span><span class="o">=</span><span class="mi">4096</span><span class="p">)</span>
+</span><span id="__span-7-17"><a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>
+</span><span id="__span-7-18"><a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="c1"># Deploy directly through RLAllocator (supports any BasePolicyNetwork or BaseRLAgent)</span>
+</span><span id="__span-7-19"><a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="n">rl_allocator</span> <span class="o">=</span> <span class="n">RLAllocator</span><span class="p">(</span><span class="n">policy</span><span class="o">=</span><span class="n">policy_net</span><span class="p">,</span> <span class="n">lookback_window</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">include_cash</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </span></code></pre></div>
 
 
