@@ -510,3 +510,55 @@ x^* = \arg\min_{x \in \Delta^M} \sum_{m=1}^M x_m \ln\!\left(\frac{x_m}{p_m}\righ
 **Contribution:** Replaces arbitrary rolling windows with Mahalanobis similarity and informativeness weights (`relevance`) plus an analytical `adjusted_fit` shrinkage factor.
 
 **Implemented in:** `compute_mahalanobis_relevance_weights`, `RelevanceConditionedReturnEstimator`, `RelevanceConditionedCovarianceEstimator`
+
+---
+
+## Agentic & LLM Portfolio Optimization
+
+### FinCAD & Look-Ahead Leakage Auditing {#agentic-leakage-2026}
+
+> Lopez-Lira, A., et al. (2026). Financial Contamination Auditing & Parametric Leakage Controls for LLMs in Finance (`FinCAD`). *EMNLP*.
+
+**Contribution:** Demonstrated that ticker anonymization and prompt-level masking fail to remove pretraining memorization and reduce real predictive signal, motivating vintage cutoff gating and logit-based memorization audits instead of `EntityMasker`.
+
+**Implemented in:** `PiTContextGate`, `DecisionClock`, `ContaminationReport`, `VintageModelRouter`, `FinCADLogitAdapter`
+
+---
+
+### LLM Views in Black-Litterman, Ordinal Entropy & News-Graph Covariance {#agentic-translators-2026}
+
+> Lee, H., et al. (2025–2026). Quantifying LLM Uncertainty for Black-Litterman Portfolio Optimization (`tau_init` & multi-sample \(\Omega\) calibration).
+>
+> Meucci, A. (2008). Fully Flexible Views: Theory and Practice. *Risk*, 21(10), 97–102.
+>
+> Relational News-Graph Shrinkage Covariance for Portfolio Allocation (2025–2026). Dynamic intercompany knowledge-graph extraction paired with graph diffusion and empirical shrinkage.
+
+**Contribution:** Bridges qualitative text extraction to convex mathematical allocation via cross-sample view uncertainty \(\Omega_{ii}\), Borda-aggregated ordinal relative views for `EntropyPooler`, and PSD news-graph covariance blending.
+
+**Implemented in:** `LLMBlackLittermanViews`, `OrdinalEntropyRankingViews`, `OrdinalEntropyReturnEstimator`, `NewsGraphCovarianceEstimator`, `IPSConstraintTranslator`, `SemanticFeaturePublisher`
+
+---
+
+### Rational-Inattention Screening & Anti-Sycophancy Bounded Debate {#agentic-committees-2026}
+
+> Caner, C., Capponi, A., Sun, J., & Tan, W. (2026). Sensible Screening: Two-Agent Rational-Inattention Universe Selection for Precision-Matrix Portfolios.
+>
+> AlphaAgents & CRIT Debate Frameworks (2025–2026). Bounded multi-agent deliberation with Jensen-Shannon Divergence sycophancy gating and contradictory evidence retention.
+
+**Contribution:** Prunes large equity universes via heterogeneous intersection-with-union-fallback screening and bounds specialist consensus collapse via JSD floors before feeding downstream allocators.
+
+**Implemented in:** `HeterogeneousSensibleScreener`, `QuantMomentumScorer`, `LLMSecondaryScorer`, `ScreenedPipeline`, `BoundedDebateGraph`, `DebateViewGenerator`, `compute_multi_agent_jsd`
+
+---
+
+### Regime Filtering, Meta-Routing, Safety & Evaluation {#agentic-routers-eval-2026}
+
+> Ledoit, O., & Wolf, M. (2008). Robust Performance Hypothesis Testing with the Sharpe Ratio. *Journal of Empirical Finance*, 15(5), 850–859.
+>
+> BAILEY, D. H., & López de Prado, M. (2014). The Deflated Sharpe Ratio. *Journal of Portfolio Management*.
+>
+> TradeLens, Coordination Benefit-to-Spread (CBS), Signed-Trust Convex Projection, and Tempered Bayesian Markov-LLM Regime Filtering (2025–2026).
+
+**Contribution:** Combines tempered \(\eta\) Bayesian Markov-LLM regime inference, contest/retrieval ensemble weighting, exact IPS convex Euclidean safety projection, single-trial DSR protection, and TradeLens net-of-LLM cost attribution.
+
+**Implemented in:** `BayesianLLMRegimeDetector`, `RegimeStateActionController`, `ContestWeightingMetaStrategy`, `RetrievalLLMMetaStrategy`, `SignedTrustSafetyWrapper`, `DrawdownCircuitBreakerAllocator`, `AgentBenchmarkSuite`, `TradeLensCostAccountant`, `CBSThresholdEvaluator`, `ledoit_wolf_sharpe_diff`, `AdversarialStressRunner`

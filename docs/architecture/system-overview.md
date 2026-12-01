@@ -6,7 +6,7 @@ PyAlloq is structured as a **7-package `uv` workspace** built around strict sepa
 
 ## Monorepo Package Dependency Graph
 
-The workspace forms a clean Directed Acyclic Graph (DAG) rooted at `pyalloq-core`. No leaf package imports from sibling leaf packages; `pyalloq-viz` aggregates results from `core`, `backtest`, and `simulation`; and the top-level `pyalloq` umbrella package wires all 6 workspace packages together with the classical, ML, DL, and RL model libraries.
+The workspace forms a clean Directed Acyclic Graph (DAG) rooted at `pyalloq-core`. No leaf package imports from sibling leaf packages (except `pyalloq-agents`, which bridges `core`, `simulation`, and `backtest` without reverse dependencies); `pyalloq-viz` aggregates results from `core`, `backtest`, and `simulation`; and the top-level `pyalloq` umbrella package wires the workspace packages together with the classical, ML, DL, and RL model libraries.
 
 ```mermaid
 flowchart TB
@@ -18,6 +18,7 @@ flowchart TB
     SIM["pyalloq-simulation\n8 Scenario Generators, FactorBackcastImputer,\nEntropyPooler, ScenarioEvaluator"]
 
     VIZ["pyalloq-viz\nInteractive Plotly Charts &\n6 HTML Tear Sheets"]
+    AGENTS["pyalloq-agents\nBYOM LLM Views, Committees,\nRouters, PiT & Evaluation"]
     SDK["pyalloq\nClassical & ML Optimizers/Estimators,\nDeep Learning (pyalloq.dl), RL (pyalloq.rl)"]
 
     CORE --> DC
@@ -29,25 +30,31 @@ flowchart TB
     BT --> VIZ
     SIM --> VIZ
 
+    CORE --> AGENTS
+    SIM --> AGENTS
+    BT --> AGENTS
+
     CORE --> SDK
     DC --> SDK
     FEAT --> SDK
     BT --> SDK
     SIM --> SDK
     VIZ --> SDK
+    AGENTS --> SDK
 ```
 
 ### Workspace Package Responsibilities
 
 | Package | PyPI / Workspace Name | Internal Dependencies | Core Responsibility |
 |---------|-----------------------|-----------------------|---------------------|
-| **Core** | `pyalloq-core` | *None* | `MarketData`, `ScenarioMarketData`, result dataclasses, enums, all `Base*` ABCs, `StrategyPipeline`, `MonteCarloEngine` (`ParallelMonteCarloEngine`), `DiscreteShareAllocator`, `ConformalPIDCalibrator`, `ConformalRiskController`, and online meta-weighting (`pyalloq_core.meta`). |
-| **Data Connector** | `pyalloq-data-connector` | `pyalloq-core` | Vendor-agnostic `BaseDataClient` adapters (`YahooFinanceClient`, `AlphaVantageClient`, `FinnhubClient`, `EODClient`) that fetch and normalize OHLCV feeds into `MarketData`. |
+| **Core** | `pyalloq-core` | *None* | `MarketData`, `ScenarioMarketData`, `TextDocument`, `DocumentCorpus`, `CausalityClock`, `AgentTrace` telemetry, result dataclasses, enums, all `Base*` ABCs, `StrategyPipeline`, `MonteCarloEngine` (`ParallelMonteCarloEngine`), `DiscreteShareAllocator`, `ConformalPIDCalibrator`, `ConformalRiskController`, and online meta-weighting (`pyalloq_core.meta`). |
+| **Data Connector** | `pyalloq-data-connector` | `pyalloq-core` | Vendor-agnostic `BaseDataClient` OHLCV feeds (`YahooFinanceClient`, `AlphaVantageClient`, `FinnhubClient`, `EODClient`) and PiT `BaseDocumentClient` adapters (`LocalDocumentClient`, `DocumentCorpusStore`, `SECEdgarDocumentClient` with optional `[edgar]`/`[parquet]`, `FinnhubNewsClient`, `AlphaVantageNewsClient`, `RSSDocumentClient`, `CompositeDocumentClient`). |
 | **Features** | `pyalloq-features` | `pyalloq-core` | Leakage-free `FeaturePipeline`, technical & cross-sectional transformers, rolling scalers, `SparseJumpModelDetector` / `ContinuousJumpModelDetector`, `LogSignatureTransformer`, `LiftedHestonRoughVolTransformer`, and `PITOptionsMFIVTransformer`. |
-| **Backtest** | `pyalloq-backtest` | `pyalloq-core` | `WalkForwardEngine`, rolling/expanding/purged splitters, `CPCVSplitter` & `PBOEvaluator`, 4 transaction cost models, `PerformanceAttributor`, `MetricsTearSheet` (with DSR/MinTRL/FDR), and `MultiStrategyComparator`. |
+| **Backtest** | `pyalloq-backtest` | `pyalloq-core` | `WalkForwardEngine`, rolling/expanding/purged splitters, `CPCVSplitter` & `PBOEvaluator`, 4 transaction cost models, `PerformanceAttributor`, `MetricsTearSheet` (with DSR/MinTRL/FDR/Ledoit-Wolf), `MultiStrategyComparator`, and `BenchmarkArena`. |
 | **Simulation** | `pyalloq-simulation` | `pyalloq-core` | 8 stochastic & generative scenario engines producing 3D `(M, T, N)` `ScenarioMarketData`, `FactorBackcastImputer`, Meucci `EntropyPooler` + `ViewBuilder`, and `ScenarioEvaluator`. |
-| **Visualization** | `pyalloq-viz` | `pyalloq-core`, `pyalloq-backtest`, `pyalloq-simulation` | Dark/light Plotly themes, specialized plotters (allocation, comparison, contagion, multi-period, regime, robustness, simulation), and 6 `BaseTearSheet` HTML dashboards. |
-| **SDK Umbrella** | `pyalloq` | All 6 workspace packages | `pyalloq.classical` (optimizers, return/cov/BL/relevance/Hawkes estimators), `pyalloq.ml` (HRP, Spectral HRP, HERC, NCO, B-HRP), `pyalloq.dl` (SetTransformer, STGAT, IPMO/DFL, JEPA, ApolloPFN/TimesFM/Timestral, Neural SDE), and `pyalloq.rl` (POMDP/Meta envs, SB3 & SetTransformer PPO, Exploratory MV, Deep Hedging, Regime Gates). |
+| **Visualization** | `pyalloq-viz` | `pyalloq-core`, `pyalloq-backtest`, `pyalloq-simulation` | Dark/light Plotly themes, specialized plotters (allocation, comparison, contagion, multi-period, regime, robustness, simulation, agentic), and 7 `BaseTearSheet` HTML dashboards including `AgentTearSheet`. |
+| **Agentic Orchestration** | `pyalloq-agents` | `pyalloq-core`, `pyalloq-simulation`, `pyalloq-backtest` | BYOM LLM adapters (`OpenAICompatibleAdapter`, native vendor SDKs), PiT causal gate & SQLite WAL `ReplayCache`, BL/Entropy/NewsGraph translators, Sensible Screener & Bounded Debate, Contest/Retrieval/Regime routers, TradeLens/CBS/Ledoit-Wolf evaluation, and Phase 4 sandboxed code evolution (`EvolutionEngine`). |
+| **SDK Umbrella** | `pyalloq` | All workspace packages | `pyalloq.classical` (optimizers, return/cov/BL/relevance/Hawkes estimators), `pyalloq.ml` (HRP, Spectral HRP, HERC, NCO, B-HRP), `pyalloq.dl` (SetTransformer, STGAT, IPMO/DFL, JEPA, ApolloPFN/TimesFM/Timestral, Neural SDE), `pyalloq.rl` (POMDP/Meta envs, SB3 & SetTransformer PPO, Exploratory MV, Deep Hedging, Regime Gates), and `pyalloq.arena` (`build_unified_arena`). |
 
 !!! tip "Optional Extras for Deep Learning & RL"
     Core classical, ML, backtest, simulation, and visualization components require only standard scientific Python (`numpy`, `pandas`, `scipy`, `cvxpy`, `scikit-learn`, `plotly`). Heavy deep learning and RL frameworks are isolated behind optional extras: `pyalloq[dl]` (`torch`, `timesfm`), `pyalloq[rl]` (`gymnasium`, `stable-baselines3`), or `pyalloq[all-ml]`. Even without `gymnasium` or `stable-baselines3`, `pyalloq.rl` provides pure-NumPy/PyTorch fallbacks.

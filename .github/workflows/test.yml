@@ -5,8 +5,39 @@ on:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+  schedule:
+    - cron: "0 3 * * *"
 
 jobs:
+  quality:
+    name: Lint, Types & Import Architecture
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      - name: Install dependencies
+        run: uv sync --dev
+
+      - name: Ruff Check & Format
+        run: |
+          uv run --no-sync ruff check src/pyalloq-agents tests/unit/agents tests/providers tests/integration/test_agentic_workflows.py tests/live scripts/agents
+          uv run --no-sync ruff format --check src/pyalloq-agents tests/unit/agents tests/providers tests/integration/test_agentic_workflows.py tests/live scripts/agents
+
+      - name: Mypy Type Check
+        run: uv run --no-sync mypy src
+
+      - name: Import Linter DAG Check
+        run: uv run --no-sync lint-imports
+
   test:
     name: Test (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
@@ -32,7 +63,51 @@ jobs:
 
       - name: Run Pytest Suite with Coverage Gating
         run: |
-          uv run pytest --cov --cov-report=term-missing --cov-report=xml
+          uv run --no-sync pytest -m "not live_llm and not network and not providers and not slow" --cov --cov-report=term-missing --cov-report=xml
+
+  providers:
+    name: Provider SDK Contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      - name: Install provider SDK extras
+        run: uv sync --all-packages --dev --extra all-providers
+
+      - name: Run Provider Contract Tests
+        run: |
+          uv run --no-sync pytest -m providers tests/providers --cov=src/pyalloq-agents/src/pyalloq_agents/models/providers --cov-report=term-missing --cov-fail-under=0
+
+  nightly:
+    name: Slow & Statistical Calibration Tests
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      - name: Install dependencies
+        run: uv sync --dev
+
+      - name: Run Slow Statistical Tests
+        run: uv run --no-sync pytest -m slow --cov=src/pyalloq-agents/src/pyalloq_agents --cov-report=term-missing --cov-fail-under=0
 
   docs-build:
     name: Docs Build Check
@@ -53,5 +128,11 @@ jobs:
       - name: Install dependencies
         run: uv sync --all-extras --group dev
 
+      - name: Verify Agent Example Scripts (Offline)
+        run: |
+          for f in scripts/agents/run_*.py; do
+            uv run --no-sync python "$f"
+          done
+
       - name: Build Documentation (Strict)
-        run: uv run mkdocs build --strict
+        run: uv run --no-sync mkdocs build --strict

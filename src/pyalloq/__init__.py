@@ -22,6 +22,7 @@ from pyalloq_core import (
     StrategyPipeline,
 )
 
+from pyalloq.arena import build_unified_arena
 from pyalloq.classical import (
     AlphaDecayReturnEstimator,
     BlackLittermanCovarianceEstimator,
@@ -29,10 +30,10 @@ from pyalloq.classical import (
     BlackLittermanReturnEstimator,
     CAPMReturnEstimator,
     CDaRAllocator,
-    EWMACovariance,
-    EWMAReturnEstimator,
     EmpiricalCovariance,
     EqualWeightAllocator,
+    EWMACovariance,
+    EWMAReturnEstimator,
     ImpliedCovarianceEstimator,
     ImpliedReturnEstimator,
     InverseVolatilityAllocator,
@@ -128,4 +129,5 @@ __all__ = [
     "VolatilityScaledMultiHorizonEstimator",
     "WassersteinDROAllocator",
     "__version__",
+    "build_unified_arena",
 ]

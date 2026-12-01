@@ -12,6 +12,26 @@ This page auto-generates documentation from the `pyalloq-core` package docstring
 
 ---
 
+## Documents & Agent Telemetry Contracts
+
+::: pyalloq_core.documents.CausalityClock
+
+::: pyalloq_core.documents.TextDocument
+
+::: pyalloq_core.documents.DocumentCorpus
+
+::: pyalloq_core.telemetry.AgentTrace
+
+::: pyalloq_core.telemetry.DebateTraceEntry
+
+::: pyalloq_core.telemetry.RegimeTraceEntry
+
+::: pyalloq_core.telemetry.SafetyInterventionEntry
+
+::: pyalloq_core.telemetry.AuditBurnEntry
+
+---
+
 ## Results
 
 ::: pyalloq_core.results.OptimizationResult

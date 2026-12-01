@@ -322,6 +322,7 @@ class MultiStrategyComparator:
         factor_returns: pd.DataFrame | None = None,
         max_workers: int | None = None,
         reset_tracker: bool = False,
+        track_trial: bool = True,
     ) -> None:
         if not pipelines:
             raise ValueError(
@@ -340,6 +341,7 @@ class MultiStrategyComparator:
         self.factor_returns = factor_returns
         self.max_workers = max_workers
         self.reset_tracker = reset_tracker
+        self.track_trial = track_trial
         self.last_result: ComparisonResult | None = None
 
     def _build_engine(
@@ -358,6 +360,7 @@ class MultiStrategyComparator:
             rebalance_threshold=self.rebalance_threshold,
             short_borrow_bps=self.short_borrow_bps,
             max_gross_leverage=self.max_gross_leverage,
+            track_trial=self.track_trial,
             benchmark_returns=self.benchmark
             if isinstance(self.benchmark, pd.Series)
             else (

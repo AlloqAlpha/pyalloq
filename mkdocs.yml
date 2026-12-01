@@ -61,6 +61,7 @@ plugins:
             - src/pyalloq-features/src
             - src/pyalloq-simulation/src
             - src/pyalloq-viz/src
+            - src/pyalloq-agents/src
           options:
             docstring_style: google
             show_source: true
@@ -128,6 +129,14 @@ nav:
       - user-guide/feature-engineering.md
       - user-guide/monte-carlo-simulation.md
       - user-guide/visualization.md
+      - user-guide/agents.md
+      - user-guide/agents-byom.md
+      - user-guide/agents-leakage-and-limitations.md
+      - user-guide/agents-concurrency.md
+      - user-guide/document-corpus.md
+      - user-guide/agent-observability.md
+      - user-guide/benchmark-arena.md
+      - user-guide/code-evolution.md
   - Mathematics:
       - mathematics/notation-glossary.md
       - mathematics/portfolio-theory.md
@@ -139,6 +148,7 @@ nav:
       - mathematics/reinforcement-learning.md
       - mathematics/robust-and-regime-optimization.md
       - mathematics/attribution-and-dsr.md
+      - mathematics/agentic-portfolio-optimization.md
   - References:
       - references/papers.md
   - API Reference:
@@ -152,3 +162,4 @@ nav:
       - api/features.md
       - api/simulation.md
       - api/viz.md
+      - api/agents.md

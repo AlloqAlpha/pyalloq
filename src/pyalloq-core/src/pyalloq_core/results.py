@@ -19,6 +19,7 @@ class BacktestResult:
     gross_returns: pd.Series | None = None
     paper_returns: pd.Series | None = None
     cost_breakdown: pd.DataFrame | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
 
     _ACCESSIBLE_KEYS: ClassVar[tuple[str, ...]] = (
         "name",

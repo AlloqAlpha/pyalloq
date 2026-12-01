@@ -1,3 +1,10 @@
+from pyalloq_viz.agentic import (
+    plot_agent_audit_burn,
+    plot_debate_jsd_convergence,
+    plot_regime_posterior_timeline,
+    plot_safety_interventions,
+    plot_tradelens_capacity,
+)
 from pyalloq_viz.allocation import (
     plot_correlation_and_periodic_returns,
     plot_foundation_posterior_and_attribution,
@@ -32,6 +39,7 @@ from pyalloq_viz.simulation import (
     plot_terminal_wealth_ruin,
 )
 from pyalloq_viz.tearsheets import (
+    AgentTearSheet,
     AllocationTearSheet,
     BaseTearSheet,
     ComparisonTearSheet,
@@ -61,6 +69,7 @@ from pyalloq_viz.utils import (
 __all__ = [
     "ALLOQ_DARK",
     "ALLOQ_LIGHT",
+    "AgentTearSheet",
     "AllocationTearSheet",
     # Base & Themes
     "BaseTearSheet",
@@ -78,11 +87,13 @@ __all__ = [
     "extract_equity_paths",
     "get_theme",
     "hex_to_rgba",
+    "plot_agent_audit_burn",
     "plot_alpha_decay_surface",
     "plot_attribution_waterfall",
     "plot_correlation_and_periodic_returns",
     "plot_cpcv_paths",
     "plot_cvar_tail_risk",
+    "plot_debate_jsd_convergence",
     "plot_drawdown_fan_chart",
     # Macro Regime & Entropy
     "plot_entropy_pooling",
@@ -100,12 +111,15 @@ __all__ = [
     "plot_multi_universe_frontier",
     # Robustness & Overfitting
     "plot_pbo_distribution",
+    "plot_regime_posterior_timeline",
     "plot_regime_transitions",
     "plot_risk_contributions",
+    "plot_safety_interventions",
     "plot_set_transformer_diagnostics",
     "plot_spectral_contagion_network",
     "plot_terminal_wealth_ruin",
     "plot_thermodynamic_regime_gate",
+    "plot_tradelens_capacity",
     "plot_weight_drift_turnover",
     "reconstruct_drifted_weights",
     # Utilities

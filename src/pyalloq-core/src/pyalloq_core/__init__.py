@@ -6,6 +6,7 @@ from .conformal import (
 )
 from .data import MarketData, ScenarioMarketData
 from .discrete import DiscreteAllocationResult, DiscreteShareAllocator
+from .documents import CausalityClock, DocumentCorpus, TextDocument
 from .engines import ParallelMonteCarloEngine
 from .enums import (
     ConstraintType,
@@ -47,11 +48,20 @@ from .results import (
     OptimizationResult,
     RegimeState,
 )
+from .telemetry import (
+    AgentTrace,
+    AuditBurnEntry,
+    DebateTraceEntry,
+    RegimeTraceEntry,
+    SafetyInterventionEntry,
+)
 from .utils import cov_to_corr, resolve_annualization_factor
 
 __all__ = [
     "AdaHedgeStrategy",
     "AdaNormalHedgeStrategy",
+    "AgentTrace",
+    "AuditBurnEntry",
     "BPDSEstimator",
     "BPDSMetaStrategy",
     "BacktestResult",
@@ -65,6 +75,7 @@ __all__ = [
     "BaseViewGenerator",
     "CADTSBanditStrategy",
     "CBCEStrategy",
+    "CausalityClock",
     "ConformalIntervalResult",
     "ConformalMethod",
     "ConformalPIDCalibrator",
@@ -73,8 +84,10 @@ __all__ = [
     "CovariateKey",
     "CovariateMode",
     "DataFrequency",
+    "DebateTraceEntry",
     "DiscreteAllocationResult",
     "DiscreteShareAllocator",
+    "DocumentCorpus",
     "DualScaledSwitchingCostStrategy",
     "EllipticalShrinkageStrategy",
     "FixedShareStrategy",
@@ -85,9 +98,12 @@ __all__ = [
     "OptimizationResult",
     "ParallelMonteCarloEngine",
     "RegimeState",
+    "RegimeTraceEntry",
+    "SafetyInterventionEntry",
     "ScenarioMarketData",
     "StrategyPipeline",
     "SwitchingCostOLOStrategy",
+    "TextDocument",
     "WeightedFractionalStrategy",
     "compute_optimal_universe_size",
     "cov_to_corr",

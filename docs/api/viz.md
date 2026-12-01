@@ -42,6 +42,44 @@ This page auto-generates documentation from the `pyalloq-viz` package docstrings
 
 ---
 
+### AgentTearSheet
+
+::: pyalloq_viz.tearsheets.agent_ts.AgentTearSheet
+
+---
+
+## Agentic Observability Plots
+
+### plot_debate_jsd_convergence
+
+::: pyalloq_viz.agentic.plot_debate_jsd_convergence
+
+---
+
+### plot_regime_posterior_timeline
+
+::: pyalloq_viz.agentic.plot_regime_posterior_timeline
+
+---
+
+### plot_safety_interventions
+
+::: pyalloq_viz.agentic.plot_safety_interventions
+
+---
+
+### plot_tradelens_capacity
+
+::: pyalloq_viz.agentic.plot_tradelens_capacity
+
+---
+
+### plot_agent_audit_burn
+
+::: pyalloq_viz.agentic.plot_agent_audit_burn
+
+---
+
 ## 1. Multiverse & Simulation Plots
 
 ### plot_fan_chart
