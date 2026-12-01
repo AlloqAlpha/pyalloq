@@ -60,15 +60,23 @@ class MistralAdapter(BaseModelAdapter):
 
     def _get_client(self) -> Any:
         if self._client is None:
+            mistral_cls: Any
             try:
-                from mistralai import Mistral
-            except ImportError as exc:
-                raise ImportError(
-                    "MistralAdapter requires `mistralai>=1.0`. Install via "
-                    "`pip install 'pyalloq-agents[mistral]'`."
-                ) from exc
+                from mistralai.client import Mistral as _Mistral
+
+                mistral_cls = _Mistral
+            except ImportError:
+                try:
+                    from mistralai import Mistral as _LegacyMistral
+
+                    mistral_cls = _LegacyMistral
+                except ImportError as exc:
+                    raise ImportError(
+                        "MistralAdapter requires `mistralai>=1.0`. Install via "
+                        "`pip install 'pyalloq-agents[mistral]'`."
+                    ) from exc
             key = self._get_api_key_value()
-            self._client = Mistral(api_key=key) if key else Mistral()
+            self._client = mistral_cls(api_key=key) if key else mistral_cls()
             self._owns_client = True
         return self._client
 

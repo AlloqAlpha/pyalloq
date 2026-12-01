@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import importlib
+import importlib.metadata
 import json
+from typing import Any
 
 import httpx
 import pytest
@@ -83,12 +86,22 @@ def test_real_pydantic_ai_test_model() -> None:
 
 def test_real_mistral_sdk_with_mock_transport() -> None:
     mistral_mod = pytest.importorskip("mistralai")
-    transport = httpx.MockTransport(
-        lambda req: httpx.Response(
+    mistral_cls: Any = getattr(mistral_mod, "Mistral", None)
+    if mistral_cls is None:
+        mistral_client_mod = pytest.importorskip("mistralai.client")
+        mistral_cls = mistral_client_mod.Mistral
+
+    mistral_reqs = importlib.metadata.requires("mistralai") or []
+    uses_httpx2 = any(req.startswith("httpx2") for req in mistral_reqs)
+    http_mod: Any = importlib.import_module("httpx2") if uses_httpx2 else httpx
+
+    transport = http_mod.MockTransport(
+        lambda req: http_mod.Response(
             200,
             json={
                 "id": "cmpl-test",
                 "object": "chat.completion",
+                "created": 1700000000,
                 "model": "mistral-large-latest",
                 "choices": [
                     {
@@ -105,9 +118,9 @@ def test_real_mistral_sdk_with_mock_transport() -> None:
             },
         )
     )
-    client = mistral_mod.Mistral(
+    client = mistral_cls(
         api_key="test-key-not-secret",  # pragma: allowlist secret
-        client=httpx.Client(transport=transport),
+        client=http_mod.Client(transport=transport),
     )
     adapter = as_model_adapter((client, "mistral-large-latest"))
     assert isinstance(adapter, MistralAdapter)
