@@ -22,10 +22,14 @@ from pyalloq.dl.estimators.covariance.models.set_covariance import (
     SetTransformerCovarianceNet,
 )
 from pyalloq.dl.estimators.e2e.deep_allocator import DeepAllocator
-from pyalloq.dl.estimators.e2e.models.c_stan import ConvTransformerAllocator
+from pyalloq.dl.estimators.e2e.models.c_stan import (
+    ConstrainedSpatioTemporalAttentionNet,
+    ConvTransformerAllocator,
+)
 from pyalloq.dl.estimators.e2e.models.set_policy import (
     CappedSimplexProjection,
     DollarNeutralStatArbHead,
+    MarketJEPAPolicy,
     MaskedDirichletCashHead,
     SetTransformerPolicyNet,
     VolTargetedContinuousRiskHead,
@@ -73,7 +77,16 @@ from pyalloq.dl.policy import (
     UnifiedE2EPolicyNetwork,
     compute_von_neumann_entropy,
 )
-from pyalloq.dl.world_models import LatentPredictor, MarketJEPA, VICRegLoss
+from pyalloq.dl.world_models import (
+    JEPADataset,
+    JEPAPretrainer,
+    JEPAPretrainResult,
+    LatentPredictor,
+    MarketJEPA,
+    ThreeStageTrainingResult,
+    ThreeStageWorldModelPipeline,
+    VICRegLoss,
+)
 
 __all__ = [
     "ISAB",
@@ -88,6 +101,7 @@ __all__ = [
     "BasePolicyNetwork",
     "CRISPSparseSTGAT",
     "CappedSimplexProjection",
+    "ConstrainedSpatioTemporalAttentionNet",
     "ConvTransformerAllocator",
     "DeepAllocator",
     "DeepCovarianceEstimator",
@@ -100,11 +114,15 @@ __all__ = [
     "EquivariantGramCorrHead",
     "FragilityShrinkageCholeskyLayer",
     "ISABFactorDiagonalHead",
+    "JEPADataset",
+    "JEPAPretrainResult",
+    "JEPAPretrainer",
     "LatentPredictor",
     "LogSigSSMBlock",
     "MDFPOptimizationLayer",
     "MarketDataset",
     "MarketJEPA",
+    "MarketJEPAPolicy",
     "MaskedDirichletCashHead",
     "NeuralJumpRDE",
     "NeuralSDEEstimator",
@@ -117,6 +135,8 @@ __all__ = [
     "SetTransformerCovarianceNet",
     "SetTransformerPolicyNet",
     "SoftMinEVaRLoss",
+    "ThreeStageTrainingResult",
+    "ThreeStageWorldModelPipeline",
     "TimesFM3MultivariateReturnEstimator",
     "TimesFM3MultivariateViewGenerator",
     "TimesFM3UnivariateReturnEstimator",

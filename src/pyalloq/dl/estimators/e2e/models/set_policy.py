@@ -1,11 +1,17 @@
 from __future__ import annotations
 
-from typing import Any, Literal
+import copy
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Literal
 
 import torch
 from torch import nn
 
+from pyalloq.dl.estimators.covariance.models.set_covariance import (
+    ISABFactorDiagonalHead,
+)
 from pyalloq.dl.layers.fragility_kkt import BasePolicyNetwork
+from pyalloq.dl.layers.mdfp import MDFPOptimizationLayer
 from pyalloq.dl.layers.set_transformer import (
     NormStyle,
     SetBlockType,
@@ -13,12 +19,16 @@ from pyalloq.dl.layers.set_transformer import (
     TemporalEncoderType,
 )
 
+if TYPE_CHECKING:
+    from pyalloq.dl.world_models.jepa import MarketJEPA
+
 MandateHeadType = Literal[
     "capped_simplex",
     "sparsemax",
     "masked_dirichlet",
     "dollar_neutral",
     "vol_targeted",
+    "mdfp",
 ]
 
 
@@ -365,9 +375,12 @@ class SetTransformerPolicyNet(BasePolicyNetwork):
     supporting optional ``mask``, ``attn_bias``, and ``static_metadata`` arguments:
     - Extracts equivariant asset states ``Z_t in R^{B x N x d}`` and the strictly
       permutation-invariant ``PMA_1`` global ``[REGIME]`` token ``z_regime in R^{B x d}``.
-    - Routes equivariant asset logits into one of five mandate-specific heads:
+    - Routes equivariant asset logits into one of six mandate-specific heads:
       ``"capped_simplex"``, ``"sparsemax"``, ``"masked_dirichlet"``, ``"dollar_neutral"``,
-      or ``"vol_targeted"``.
+      ``"vol_targeted"``, or ``"mdfp"`` (O(Nm) implicit mirror-descent portfolio solver).
+    - Supports seamless Stage 1 -> Stage 2 -> Stage 3 transfer from ``MarketJEPA`` via
+      ``.from_jepa()`` / ``.load_jepa_backbone()``, backbone freezing/differential LR,
+      and self-describing checkpoint persistence (``.save_checkpoint()`` / ``.load_checkpoint()``).
     - Exposes an invariant Actor-Critic value head ``evaluate_value(x, ...) -> V_psi(z_regime)``
       and Dirichlet log-probability evaluation for ``POMDPPortfolioEnv`` and ``SB3PortfolioAgent``.
     """
@@ -392,6 +405,12 @@ class SetTransformerPolicyNet(BasePolicyNetwork):
         norm_style: NormStyle = "pre",
         directed_delay: bool = False,
         static_metadata_dim: int = 0,
+        mdfp_horizon: int = 3,
+        mdfp_risk_aversion: float = 2.0,
+        mdfp_cost_penalty: float = 0.002,
+        mdfp_max_iter: int = 12,
+        mdfp_neumann_steps: int = 6,
+        stage_provenance: list[str] | None = None,
     ) -> None:
         super().__init__()
         self.n_features = int(max(1, n_features))
@@ -401,6 +420,32 @@ class SetTransformerPolicyNet(BasePolicyNetwork):
         self.mandate: MandateHeadType = mandate
         self.max_weight = float(max_weight)
         self.include_cash = bool(include_cash)
+        self.stage_provenance: list[str] = list(stage_provenance or [])
+        self.checkpoint_metadata_: dict[str, Any] = {}
+        self._init_config: dict[str, Any] = {
+            "n_features": self.n_features,
+            "hidden_dim": self.hidden_dim,
+            "num_heads": self.num_heads,
+            "num_inds": self.num_inds,
+            "num_layers": int(num_layers),
+            "dropout": float(dropout),
+            "mandate": mandate,
+            "max_weight": self.max_weight,
+            "include_cash": self.include_cash,
+            "gross_leverage": float(gross_leverage),
+            "vol_targeted_long_only": bool(vol_targeted_long_only),
+            "use_ssmax": bool(use_ssmax),
+            "block_type": block_type,
+            "temporal_type": temporal_type,
+            "norm_style": norm_style,
+            "directed_delay": bool(directed_delay),
+            "static_metadata_dim": int(static_metadata_dim),
+            "mdfp_horizon": int(mdfp_horizon),
+            "mdfp_risk_aversion": float(mdfp_risk_aversion),
+            "mdfp_cost_penalty": float(mdfp_cost_penalty),
+            "mdfp_max_iter": int(mdfp_max_iter),
+            "mdfp_neumann_steps": int(mdfp_neumann_steps),
+        }
 
         self.backbone = SetTransformerBackbone(
             n_features=self.n_features,
@@ -446,10 +491,143 @@ class SetTransformerPolicyNet(BasePolicyNetwork):
             long_only=vol_targeted_long_only,
             target_leverage=gross_leverage,
         )
+        self.mdfp_cov_head = ISABFactorDiagonalHead(
+            hidden_dim=self.hidden_dim, num_factors=self.num_inds
+        )
+        self.mdfp_layer = MDFPOptimizationLayer(
+            horizon=max(1, int(mdfp_horizon)),
+            risk_aversion=float(mdfp_risk_aversion),
+            cost_penalty=float(mdfp_cost_penalty),
+            max_iter=max(2, int(mdfp_max_iter)),
+            neumann_steps=max(1, int(mdfp_neumann_steps)),
+        )
 
         self.last_regime_token_: torch.Tensor | None = None
         self.last_value_estimate_: torch.Tensor | None = None
         self.last_raw_logits_: torch.Tensor | None = None
+
+    def record_stage(self, stage_name: str) -> None:
+        """Record completed training stage identifier in ``stage_provenance``."""
+        if stage_name not in self.stage_provenance:
+            self.stage_provenance.append(stage_name)
+
+    def freeze_backbone(self) -> None:
+        """Freeze Stage 1 representation backbone parameters during head warmup."""
+        for p in self.backbone.parameters():
+            p.requires_grad_(False)
+
+    def unfreeze_backbone(self) -> None:
+        """Unfreeze representation backbone for end-to-end joint fine-tuning."""
+        for p in self.backbone.parameters():
+            p.requires_grad_(True)
+
+    def parameter_groups(
+        self,
+        base_lr: float,
+        *,
+        backbone_lr_scale: float = 0.1,
+    ) -> list[dict[str, Any]]:
+        """Build differential LR parameter groups (lower LR for pretrained backbone)."""
+        bb_ids = {id(p) for p in self.backbone.parameters()}
+        bb_params = [p for p in self.backbone.parameters() if p.requires_grad]
+        head_params = [
+            p for p in self.parameters() if id(p) not in bb_ids and p.requires_grad
+        ]
+        groups: list[dict[str, Any]] = []
+        if bb_params:
+            groups.append(
+                {"params": bb_params, "lr": float(base_lr) * float(backbone_lr_scale)}
+            )
+        if head_params:
+            groups.append({"params": head_params, "lr": float(base_lr)})
+        return groups
+
+    def load_jepa_backbone(
+        self,
+        jepa: MarketJEPA,
+        *,
+        freeze: bool = False,
+        strict: bool = True,
+    ) -> SetTransformerPolicyNet:
+        """Load Stage 1 ``MarketJEPA.context_encoder`` weights into ``self.backbone``."""
+        state = copy.deepcopy(jepa.context_encoder.state_dict())
+        self.backbone.load_state_dict(state, strict=strict)
+        if freeze:
+            self.freeze_backbone()
+        else:
+            self.unfreeze_backbone()
+        self.record_stage("stage1_jepa")
+        return self
+
+    @classmethod
+    def from_jepa(
+        cls,
+        jepa: MarketJEPA,
+        *,
+        mandate: MandateHeadType = "capped_simplex",
+        freeze_backbone: bool = False,
+        **kwargs: Any,
+    ) -> SetTransformerPolicyNet:
+        """Construct a matching policy controller initialized from a Stage 1 ``MarketJEPA``."""
+        enc = jepa.context_encoder
+        cfg: dict[str, Any] = {
+            "n_features": enc.n_features,
+            "hidden_dim": enc.hidden_dim,
+            "num_heads": enc.num_heads,
+            "num_inds": enc.num_inds,
+            "num_layers": enc.num_layers,
+            "use_ssmax": enc.use_ssmax,
+            "block_type": enc.block_type,
+            "temporal_type": enc.temporal_type,
+            "norm_style": enc.norm_style,
+            "directed_delay": enc.directed_delay,
+            "static_metadata_dim": enc.static_metadata_dim,
+            "mandate": mandate,
+        }
+        cfg.update(kwargs)
+        policy = cls(**cfg)
+        policy.load_jepa_backbone(jepa, freeze=freeze_backbone, strict=True)
+        return policy
+
+    def save_checkpoint(
+        self,
+        path: str | Path,
+        *,
+        metadata: dict[str, Any] | None = None,
+    ) -> Path:
+        """Save self-describing checkpoint including config, provenance, and state dict."""
+        out_path = Path(path)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "format": "pyalloq_set_policy_v1",
+            "class_name": type(self).__name__,
+            "config": dict(self._init_config),
+            "stage_provenance": list(self.stage_provenance),
+            "metadata": dict(metadata or {}),
+            "state_dict": self.state_dict(),
+        }
+        torch.save(payload, out_path)
+        return out_path
+
+    @classmethod
+    def load_checkpoint(
+        cls,
+        path: str | Path,
+        *,
+        map_location: str | torch.device = "cpu",
+    ) -> SetTransformerPolicyNet:
+        """Reconstruct policy architecture, provenance, and weights from checkpoint."""
+        payload = torch.load(Path(path), map_location=map_location, weights_only=False)
+        if not isinstance(payload, dict) or "config" not in payload:
+            raise ValueError(
+                f"Expected self-describing checkpoint dict at {path}, got legacy raw weights."
+            )
+        policy = cls(**payload["config"])
+        policy.load_state_dict(payload["state_dict"], strict=True)
+        policy.stage_provenance = list(payload.get("stage_provenance", []))
+        policy.checkpoint_metadata_ = dict(payload.get("metadata", {}))
+        policy.eval()
+        return policy
 
     def encode_representations(
         self,
@@ -488,9 +666,11 @@ class SetTransformerPolicyNet(BasePolicyNetwork):
         if m_bool is not None:
             raw_logits = raw_logits * m_bool.to(dtype=dtype)
 
-        self.last_regime_token_ = z_regime
-        self.last_value_estimate_ = self.value_critic_head(z_regime).squeeze(-1)
-        self.last_raw_logits_ = raw_logits
+        self.last_regime_token_ = z_regime.detach()
+        self.last_value_estimate_ = (
+            self.value_critic_head(z_regime).squeeze(-1).detach()
+        )
+        self.last_raw_logits_ = raw_logits.detach()
         return raw_logits, z_assets, h_inducing, z_regime
 
     def evaluate_value(
@@ -549,7 +729,7 @@ class SetTransformerPolicyNet(BasePolicyNetwork):
         if x.dim() == 3:
             x = x.unsqueeze(-1)
 
-        raw_logits, _, _, z_regime = self.encode_representations(
+        raw_logits, z_assets, h_inducing, z_regime = self.encode_representations(
             x=x,
             w_current=w_current,
             mask=mask,
@@ -576,5 +756,61 @@ class SetTransformerPolicyNet(BasePolicyNetwork):
                 x_returns=x[:, :, :, 0],
                 mask=mask,
             )
+        if self.mandate == "mdfp":
+            B, _, N, _ = x.shape
+            b_load, sigma_f, d_diag = self.mdfp_cov_head.forward_factors(
+                z_assets=z_assets, h_inducing=h_inducing, mask=mask
+            )
+            if mask is not None:
+                m_bool = mask.to(device=x.device, dtype=torch.bool)
+                if m_bool.dim() == 1:
+                    m_bool = m_bool.unsqueeze(0).expand(B, N)
+                m_f = m_bool.to(dtype=x.dtype)
+                n_act = m_f.sum(dim=-1, keepdim=True).clamp(min=1.0)
+                mu_in = torch.where(
+                    m_bool, raw_logits, torch.full_like(raw_logits, -20.0)
+                )
+                if w_current is None:
+                    w_curr_eff: torch.Tensor | None = m_f / n_act
+                else:
+                    w_t = torch.nan_to_num(
+                        w_current.to(device=x.device, dtype=x.dtype), nan=0.0
+                    ).clamp(min=0.0)
+                    if w_t.dim() == 1:
+                        w_t = w_t.unsqueeze(0).expand(B, N)
+                    w_t = w_t * m_f
+                    w_s = w_t.sum(dim=-1, keepdim=True)
+                    w_curr_eff = torch.where(
+                        w_s > 1e-12, w_t / w_s.clamp(min=1e-12), m_f / n_act
+                    )
+            else:
+                m_bool = None
+                mu_in = raw_logits
+                if w_current is not None and w_current.dim() == 1:
+                    w_curr_eff = w_current.unsqueeze(0).expand(B, N)
+                else:
+                    w_curr_eff = w_current
+
+            z_traj = self.mdfp_layer(
+                mu_seq=mu_in,
+                cov_seq=None,
+                w_current=w_curr_eff,
+                cov_factors=(b_load, sigma_f, d_diag),
+            )
+            # Execute first receding-horizon step w_{t,0}
+            w_0 = z_traj[:, 0, :]
+            if m_bool is not None:
+                m_f = m_bool.to(dtype=w_0.dtype)
+                n_act = m_f.sum(dim=-1, keepdim=True).clamp(min=1.0)
+                w_0 = w_0 * m_f
+                w_sum = w_0.sum(dim=-1, keepdim=True)
+                w_0 = torch.where(
+                    w_sum > 1e-12, w_0 / w_sum.clamp(min=1e-12), m_f / n_act
+                )
+            return w_0
 
         raise ValueError(f"Unsupported mandate: {self.mandate}")
+
+
+class MarketJEPAPolicy(SetTransformerPolicyNet):
+    """Unified Stage 1 -> Stage 2 -> Stage 3 controller backed by ``SetTransformerPolicyNet``."""

@@ -86,13 +86,25 @@ This page auto-generates documentation from `pyalloq.dl` docstrings.
 
 ---
 
-## Self-Supervised World Models (`MarketJEPA`)
+## Self-Supervised World Models & 3-Stage Pipeline (`MarketJEPA`)
 
 ::: pyalloq.dl.world_models.jepa.MarketJEPA
 
 ::: pyalloq.dl.world_models.jepa.VICRegLoss
 
 ::: pyalloq.dl.world_models.jepa.LatentPredictor
+
+::: pyalloq.dl.world_models.pretrainer.JEPADataset
+
+::: pyalloq.dl.world_models.pretrainer.JEPAPretrainer
+
+::: pyalloq.dl.world_models.pretrainer.JEPAPretrainResult
+
+::: pyalloq.dl.world_models.pipeline.ThreeStageWorldModelPipeline
+
+::: pyalloq.dl.world_models.pipeline.ThreeStageTrainingResult
+
+::: pyalloq.dl.estimators.e2e.models.set_policy.MarketJEPAPolicy
 
 ---
 

@@ -382,7 +382,7 @@ class MDFPOptimizationLayer(nn.Module):
                         max_diff = float(torch.max(torch.abs(z_next - z)).item())
                         z = z_next
                         if max_diff < self.tol:
-                            return z
+                            break
 
             # Final differentiable step (step max_iter) for gradient propagation into mu_seq and cov_factors
             return _mdfp_step(

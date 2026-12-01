@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from typing import Any, Protocol
 
 import numpy as np
@@ -7,11 +9,11 @@ from pyalloq_core.data import MarketData
 from pyalloq_core.interfaces import BaseAllocator
 from pyalloq_core.results import OptimizationResult
 
+from pyalloq.dl.policy import BasePolicyNetwork
 from pyalloq.rl.agents.base import BaseRLAgent
 from pyalloq.rl.envs.pomdp_env import POMDPPortfolioEnv, ProjectionMode
 from pyalloq.rl.envs.portfolio_env import PortfolioGymEnv
 from pyalloq.rl.thermodynamics import WassersteinRegimeGate
-from pyalloq.rl.trajectory import TrajectoryPolicyNet
 
 
 class SB3CompatiblePolicy(Protocol):
@@ -26,22 +28,22 @@ class SB3CompatiblePolicy(Protocol):
 
 class RLAllocator(BaseAllocator):
     """
-    Reinforcement Learning & Deep Hedging Portfolio Allocator.
+    Reinforcement Learning & Unified ``BasePolicyNetwork`` Portfolio Allocator.
 
     Supports:
-    1. A `BaseRLAgent` / `SB3PortfolioAgent` trained on `POMDPPortfolioEnv` (with `spaces.Dict`,
-       `DictFlattenWrapper`, `feature_pipeline`, and optional cash reserve sleeve),
-    2. A PyTorch `TrajectoryPolicyNet` trained with `DeepHedgingTrajectoryTrainer`, OR
-    3. Any Stable-Baselines3 / FinRL agent trained on `PortfolioGymEnv`.
+    1. **Any unified ``BasePolicyNetwork``** (``MarketJEPAPolicy``, ``SetTransformerPolicyNet``,
+       ``ConvTransformerAllocator``, ``TrajectoryPolicyNet``, ``UnifiedE2EPolicyNetwork``),
+       extracting 4D ``(1, L, N, F)`` features, PiT ``mask``, ``w_current``, and optional cash sleeve;
+    2. A ``BaseRLAgent`` / ``SB3PortfolioAgent`` trained on ``POMDPPortfolioEnv``; OR
+    3. Any Stable-Baselines3 / FinRL agent trained on ``PortfolioGymEnv``.
 
-    Optionally applies the `WassersteinRegimeGate` (Moroke et al. 2026) during inference to
-    dampen or halt turnover when the Bures-Wasserstein distance between fast and slow market
-    regimes indicates excessive frictional dissipation.
+    Optionally applies the ``WassersteinRegimeGate`` during inference to dampen or halt
+    excessive frictional turnover.
     """
 
     def __init__(
         self,
-        policy: TrajectoryPolicyNet | BaseRLAgent | SB3CompatiblePolicy,
+        policy: BasePolicyNetwork | BaseRLAgent | SB3CompatiblePolicy,
         lookback_window: int = 20,
         feature_pipeline: Any | None = None,
         use_pomdp_obs: bool = False,
@@ -60,6 +62,78 @@ class RLAllocator(BaseAllocator):
         self.projection_mode: ProjectionMode = projection_mode
         self.regime_gate = regime_gate
         self.device = device
+        self.last_cash_weight_: float = 0.0
+
+    def _build_4d_tensor_and_mask(
+        self,
+        data: MarketData,
+        tickers: list[str],
+    ) -> tuple[torch.Tensor, torch.Tensor, pd.DataFrame]:
+        n_assets = len(tickers)
+        raw_prices_win = data.prices[tickers].iloc[-self.lookback_window :]
+        raw_rets_win = (
+            data.prices[tickers]
+            .pct_change(fill_method=None)
+            .iloc[-self.lookback_window :]
+        )
+        if len(raw_rets_win) < self.lookback_window:
+            pad_len = self.lookback_window - len(raw_rets_win)
+            pad_df = pd.DataFrame(
+                0.0, index=range(pad_len), columns=raw_rets_win.columns
+            )
+            returns_df = pd.concat(
+                [pad_df, raw_rets_win.fillna(0.0)], ignore_index=True
+            )
+            active_mask_np = np.isfinite(
+                data.prices[tickers].iloc[-1].to_numpy(dtype=np.float64)
+            )
+        else:
+            active_mask_np = (
+                raw_prices_win.notna().all(axis=0).to_numpy(dtype=bool)
+                & np.isfinite(raw_prices_win.to_numpy(dtype=np.float64)).all(axis=0)
+                & raw_rets_win.notna().all(axis=0).to_numpy(dtype=bool)
+            )
+            returns_df = raw_rets_win.fillna(0.0)
+
+        if not active_mask_np.any():
+            active_mask_np = np.ones(n_assets, dtype=bool)
+        mask_t = torch.tensor(
+            active_mask_np, dtype=torch.bool, device=self.device
+        ).unsqueeze(0)
+
+        tensor_list = [
+            torch.tensor(returns_df.to_numpy(dtype=np.float32)).unsqueeze(-1)
+        ]
+        if data.features is not None:
+            for df_feat in data.features.values():
+                if (
+                    df_feat.shape[1] == 1
+                    and n_assets > 1
+                    and df_feat.columns[0] not in tickers
+                ):
+                    col_ser = (
+                        df_feat.iloc[:, 0]
+                        .reindex(returns_df.index)
+                        .ffill()
+                        .bfill()
+                        .fillna(0.0)
+                    )
+                    feat_np = col_ser.to_numpy(dtype=np.float32)[:, None].repeat(
+                        n_assets, axis=1
+                    )
+                else:
+                    feat_window = (
+                        df_feat.reindex(index=returns_df.index, columns=tickers)
+                        .ffill()
+                        .fillna(0.0)
+                    )
+                    feat_np = feat_window.to_numpy(dtype=np.float32)
+                tensor_list.append(
+                    torch.tensor(feat_np, dtype=torch.float32).unsqueeze(-1)
+                )
+
+        x_t = torch.cat(tensor_list, dim=-1).unsqueeze(0).to(self.device)
+        return x_t, mask_t, returns_df
 
     def allocate(
         self,
@@ -75,11 +149,6 @@ class RLAllocator(BaseAllocator):
         n_assets = len(tickers)
 
         returns_df = data.prices.pct_change().fillna(0.0)
-        ret_window = returns_df.iloc[-self.lookback_window :]
-        if len(ret_window) < self.lookback_window:
-            pad_len = self.lookback_window - len(ret_window)
-            pad_df = pd.DataFrame(0.0, index=range(pad_len), columns=ret_window.columns)
-            ret_window = pd.concat([pad_df, ret_window], ignore_index=True)
 
         if current_weights is not None:
             w_curr_np = (
@@ -96,18 +165,28 @@ class RLAllocator(BaseAllocator):
 
         cash_weight = float(max(0.0, 1.0 - float(np.sum(w_curr_np))))
 
-        if isinstance(self.policy, TrajectoryPolicyNet):
+        if isinstance(self.policy, BasePolicyNetwork):
             self.policy.eval()
             with torch.no_grad():
-                ret_t = torch.tensor(
-                    ret_window.to_numpy(dtype=np.float32),
-                    dtype=torch.float32,
-                    device=self.device,
-                ).unsqueeze(0)
+                x_t, mask_t, _ = self._build_4d_tensor_and_mask(data, tickers)
                 w_t = torch.tensor(
                     w_curr_np, dtype=torch.float32, device=self.device
                 ).unsqueeze(0)
-                w_out = self.policy(ret_t, w_t).squeeze(0).cpu().numpy()
+                pol_any: Any = self.policy
+                try:
+                    w_raw = pol_any(x_t, w_current=w_t, mask=mask_t)
+                except TypeError:
+                    try:
+                        w_raw = pol_any(x_t, w_current=w_t)
+                    except TypeError:
+                        w_raw = pol_any(x_t)
+                w_out_full = w_raw.squeeze(0).cpu().numpy()
+            if len(w_out_full) == n_assets + 1:
+                cash_weight = float(w_out_full[-1])
+                w_out = w_out_full[:n_assets]
+            else:
+                w_out = w_out_full[:n_assets]
+            self.last_cash_weight_ = cash_weight
         elif self.use_pomdp_obs or isinstance(self.policy, BaseRLAgent):
             pomdp_env = POMDPPortfolioEnv(
                 scenario_data=data,
@@ -124,8 +203,8 @@ class RLAllocator(BaseAllocator):
             w_out, cash_weight = pomdp_env.project_action(
                 raw_action, deterministic=True
             )
+            self.last_cash_weight_ = float(cash_weight)
         else:
-            # Build FinRL observation vector via PortfolioGymEnv helper
             env = PortfolioGymEnv(
                 data=data,
                 lookback_window=self.lookback_window,
@@ -136,6 +215,7 @@ class RLAllocator(BaseAllocator):
             obs = env._get_observation()
             raw_action, _ = self.policy.predict(obs, deterministic=True)
             w_out = PortfolioGymEnv.project_action_to_simplex(raw_action)
+            self.last_cash_weight_ = 0.0
 
         target_series = pd.Series(w_out, index=tickers, name="weights", dtype=float)
         metadata: dict[str, Any] = {

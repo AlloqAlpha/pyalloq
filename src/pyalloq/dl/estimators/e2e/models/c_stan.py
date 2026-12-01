@@ -139,7 +139,7 @@ class AssetScoringLayer(nn.Module):
         return scores.squeeze(-1)
 
 
-class ConstrainedSpatioTemporalAttentionNet(nn.Module):
+class ConstrainedSpatioTemporalAttentionNet(BasePolicyNetwork):
     """
     (CSTAN) Portfolio Allocator.
     Directly maps raw market tensors to mathematically bounded optimal weights,
@@ -157,6 +157,7 @@ class ConstrainedSpatioTemporalAttentionNet(nn.Module):
     ) -> None:
         super().__init__()
 
+        self.n_features = int(max(1, n_features))
         self.temporal_encoder = AssetTemporalEncoder(n_features, hidden_dim, dropout)
         self.spatial_attention = PortfolioSpatialAttention(
             hidden_dim, num_heads, dropout
@@ -164,17 +165,35 @@ class ConstrainedSpatioTemporalAttentionNet(nn.Module):
         self.scoring_layer = AssetScoringLayer(hidden_dim, dropout)
         self.bounded_softmax = BoundedSoftmax(max_asset_weight, waterfill_iterations)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self,
+        x: torch.Tensor,
+        w_current: torch.Tensor | None = None,
+        mask: torch.Tensor | None = None,
+    ) -> torch.Tensor:
         """
         Args:
-            x: Tensor of shape (Batch Size, Lookback, N Assets, N Features)
+            x: Tensor of shape (Batch Size, Lookback, N Assets, N Features) or (B, L, N)
+            w_current: Optional drifted weights of shape (Batch, N Assets)
+            mask: Optional boolean tradability mask of shape (Batch, N Assets)
         Returns:
             weights: Tensor of shape (Batch, N Assets)
         """
+        if x.dim() == 3:
+            x = x.unsqueeze(-1)
         batch_size, lookback, n_assets, n_features = x.size()
+        if n_features < self.n_features:
+            pad = torch.zeros(
+                (batch_size, lookback, n_assets, self.n_features - n_features),
+                device=x.device,
+                dtype=x.dtype,
+            )
+            x = torch.cat([x, pad], dim=-1)
+        elif n_features > self.n_features:
+            x = x[..., : self.n_features]
 
         x_permuted = x.permute(0, 2, 1, 3).contiguous()
-        x_reshaped = x_permuted.view(batch_size * n_assets, lookback, n_features)
+        x_reshaped = x_permuted.view(batch_size * n_assets, lookback, self.n_features)
 
         temporal_state = self.temporal_encoder(x_reshaped)
 
@@ -183,8 +202,29 @@ class ConstrainedSpatioTemporalAttentionNet(nn.Module):
         attended_state = self.spatial_attention(cross_sectional_state)
 
         raw_logits = self.scoring_layer(attended_state)
+        if w_current is not None:
+            w_t = torch.nan_to_num(
+                w_current.to(device=x.device, dtype=x.dtype), nan=0.0
+            )
+            if w_t.dim() == 1:
+                w_t = w_t.unsqueeze(0).expand(batch_size, n_assets)
+            raw_logits = raw_logits + torch.log(w_t.clamp(min=1e-6))
+
+        if mask is not None:
+            m_bool = mask.to(device=x.device, dtype=torch.bool)
+            if m_bool.dim() == 1:
+                m_bool = m_bool.unsqueeze(0).expand(batch_size, n_assets)
+            raw_logits = raw_logits.masked_fill(~m_bool, -1e4)
 
         optimal_weights = self.bounded_softmax(raw_logits)
+        if mask is not None:
+            m_f = m_bool.to(dtype=optimal_weights.dtype)
+            optimal_weights = optimal_weights * m_f
+            denom = optimal_weights.sum(dim=-1, keepdim=True)
+            n_act = m_f.sum(dim=-1, keepdim=True).clamp(min=1.0)
+            optimal_weights = torch.where(
+                denom > 1e-12, optimal_weights / denom.clamp(min=1e-12), m_f / n_act
+            )
 
         return optimal_weights
 

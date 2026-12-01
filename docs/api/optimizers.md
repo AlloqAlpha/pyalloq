@@ -156,7 +156,7 @@
 
 ### SetTransformerPolicyNet
 
-::: pyalloq.dl.estimators.e2e.models.set_policy.SetTransformerPolicyNet
+Documented in [Deep Learning API Reference](dl.md#pyalloq.dl.estimators.e2e.models.set_policy.SetTransformerPolicyNet).
 
 ---
 

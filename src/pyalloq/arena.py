@@ -44,6 +44,7 @@ def build_unified_arena(
     include_dl: bool = False,
     include_rl: bool = False,
     include_agents: bool = True,
+    include_world_model: bool = False,
     run_cscv_pbo: bool = True,
     run_cpcv: bool = False,
     extra_entries: Sequence[ArenaEntry] = (),
@@ -129,6 +130,48 @@ def build_unified_arena(
                     ),
                 )
             )
+        except ImportError:
+            pass
+
+    if include_world_model:
+        try:
+            from pyalloq.dl.world_models import ThreeStageWorldModelPipeline
+
+            wm_lb = 16
+            init_end = min(
+                len(market_data.prices) - 1,
+                int(getattr(splitter, "lookback_window", 90)) - 1,
+            )
+            init_end = max(init_end, wm_lb + 8)
+            if init_end < len(market_data.prices):
+                train_slice = market_data.slice_time(market_data.prices.index[init_end])
+                wm_pipe = ThreeStageWorldModelPipeline(
+                    lookback_window=wm_lb,
+                    hidden_dim=16,
+                    num_heads=2,
+                    num_inds=4,
+                    num_layers=1,
+                    jepa_epochs=2,
+                    horizons=(1, 2),
+                    trajectory_epochs=2,
+                    trajectory_horizon=4,
+                    cost_model=cost_model or FlatBpsCostModel(bps=10.0),
+                    run_stage3=True,
+                    rl_timesteps=24,
+                    critic_warmup_steps=8,
+                )
+                wm_res = wm_pipe.fit(train_slice)
+                entries.append(
+                    ArenaEntry(
+                        name="MarketJEPA_3Stage",
+                        category="dl",
+                        strategy=StrategyPipeline(
+                            allocator=wm_pipe.to_allocator(wm_res),
+                            returns_estimator=EWMAReturnEstimator(),
+                            cov_estimator=LedoitWolfShrinkage(),
+                        ),
+                    )
+                )
         except ImportError:
             pass
 
