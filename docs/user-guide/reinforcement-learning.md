@@ -234,25 +234,28 @@ pipeline = StrategyPipeline(allocator=emv_alloc)
 
 ---
 
-## 9. Masked-Dirichlet SetTransformer PPO (`SB3PortfolioAgent`)
+## 9. Unified `BasePolicyNetwork` PPO & Stage 2 -> Stage 3 Transfer (`SB3PortfolioAgent` & `RLAllocator`)
 
-When `policy_backbone="set_transformer"` is passed to `SB3PortfolioAgent`, PyAlloq trains `SetTransformerPolicyNet` natively over structured `POMDPPortfolioEnv` `Dict` observations using **Masked Dirichlet PPO** (preserving permutation equivariance, Point-in-Time tradability masks, and cash-sleeve allocation without flattening observations):
+When passed any `BasePolicyNetwork` via `policy_net=...` (`SetTransformerPolicyNet`, `MarketJEPAPolicy`, `ConvTransformerAllocator`, `TrajectoryPolicyNet`, etc.), `SB3PortfolioAgent` trains over structured `POMDPPortfolioEnv` `Dict` observations using **Masked Dirichlet PPO**, **GAE(\(\lambda\))**, optional **critic warmup**, and **active-subspace KL anchoring** to preserve Stage 2 turnover smoothness:
 
 ```python
-from pyalloq.dl.estimators.e2e.models.set_policy import SetTransformerPolicyNet
-from pyalloq.rl.agents.sb3_wrapper import SB3PortfolioAgent
+from pyalloq.dl import MarketJEPA, MarketJEPAPolicy
+from pyalloq.rl import RLAllocator, SB3PortfolioAgent
 
-policy_net = SetTransformerPolicyNet(
-    n_features=1,
-    hidden_dim=64,
+policy_net = MarketJEPAPolicy.from_jepa(
+    pretrained_jepa,
     mandate="masked_dirichlet",
     include_cash=True,
 )
 agent = SB3PortfolioAgent(
     env=pomdp_env,
-    algorithm="PPO",
-    policy_backbone="set_transformer",
-    set_policy_net=policy_net,
+    policy_net=policy_net,
+    gae_lambda=0.95,
+    critic_warmup_steps=64,
+    kl_anchor_coeff=0.05,
 )
 agent.fit(total_timesteps=4096)
+
+# Deploy directly through RLAllocator (supports any BasePolicyNetwork or BaseRLAgent)
+rl_allocator = RLAllocator(policy=policy_net, lookback_window=20, include_cash=True)
 ```

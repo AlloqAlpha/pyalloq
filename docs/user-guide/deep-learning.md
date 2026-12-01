@@ -158,9 +158,43 @@ allocator = IPMOAllocator(predictor=predictor, mdfp_layer=mdfp_layer, lookback_w
 
 ---
 
-## 6. Self-Supervised Market World Model (`MarketJEPA`)
+## 6. Unified 3-Stage World-Model Pipeline (`MarketJEPA` -> `DeepHedging` -> `PPO`)
 
-`MarketJEPA` implements a Joint-Embedding Predictive Architecture over `SetTransformerBackbone` with an EMA target encoder (\(\xi \leftarrow \tau \xi + (1-\tau)\theta\)), `LatentPredictor`, and mask-aware `VICRegLoss` (invariance + variance hinge + covariance decorrelation). Pretrain `MarketJEPA` on unlabeled multi-asset panels, then transfer its backbone weights into `SetTransformerCovarianceNet` or `SetTransformerPolicyNet`.
+`MarketJEPA` implements a Joint-Embedding Predictive Architecture over `SetTransformerBackbone` (`ISAB_m` + `PMA_1` `[REGIME]` token) with an EMA target encoder (\(\xi \leftarrow \tau \xi + (1-\tau)\theta\)), horizon-conditioned `LatentPredictor`, and mask-aware `VICRegLoss`.
+
+Use `ThreeStageWorldModelPipeline` (or wire each stage manually) so a single size-invariant representation progresses cleanly across all three institutional regimes:
+
+1. **Stage 1 (`JEPAPretrainer`)**: Self-supervised multi-horizon `VICRegLoss` pretraining on strict PiT train slices (with optional `ScenarioMarketData` stress paths and trailing historical warmup splicing via `FeaturePipeline`) plus cosine EMA target updates.
+2. **Stage 2 (`DeepHedgingTrajectoryTrainer`)**: Transfers `context_encoder` into `MarketJEPAPolicy` / `SetTransformerPolicyNet.from_jepa(...)` and optimizes pathwise net-of-cost risk (`"entropic"`, `"evar"`, `"sharpe"`, `"cvar"`) over 4D features, ragged tradability masks (with delisting liquidation conservation), and `TorchCostAdapter`.
+3. **Stage 3 (`SB3PortfolioAgent`)**: Fine-tunes the shared `PMA_1` critic \(V_\psi(z_t^{[\text{REGIME}]})\) and Masked Dirichlet actor inside `POMDPPortfolioEnv` using GAE(\(\lambda\)), critic warmup, and active-subspace KL anchoring back to Stage 2 weights.
+
+```python
+from pyalloq_backtest import FlatBpsCostModel
+from pyalloq_features import FeaturePipeline, LogSignatureTransformer
+from pyalloq_simulation import ReactionDiffusionGenerator
+from pyalloq.dl import MarketJEPAPolicy, ThreeStageWorldModelPipeline
+
+feat_pipe = FeaturePipeline().add(LogSignatureTransformer(window=10))
+scen_gen = ReactionDiffusionGenerator()
+scen_gen.fit(train_data)
+stress = scen_gen.generate(n_paths=4, horizon=40)
+
+wm = ThreeStageWorldModelPipeline(
+    lookback_window=20,
+    horizons=(1, 3, 5),
+    mandate="masked_dirichlet",  # or "mdfp" for O(Nm) mirror-descent actor
+    cost_model=FlatBpsCostModel(bps=10.0),
+    kl_anchor_coeff=0.05,
+)
+result = wm.fit(train_data, scenario_data=stress, feature_pipeline=feat_pipe)
+
+# Persist self-describing checkpoint (config + provenance + weights)
+result.policy.save_checkpoint("artifacts/market_jepa_3stage.pt")
+reloaded = MarketJEPAPolicy.load_checkpoint("artifacts/market_jepa_3stage.pt")
+allocator = wm.to_allocator(reloaded)
+```
+
+See `scripts/run_three_stage_world_model.py` for a full runnable example.
 
 ---
 
