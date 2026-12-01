@@ -54,7 +54,9 @@ def build_golden_corpus(
     base_drift = np.linspace(0.0008, -0.0002, n_assets)
     cov_factor = np.full((n_assets, n_assets), 0.00004)
     np.fill_diagonal(cov_factor, 0.00022)
-    rets = rng.multivariate_normal(mean=base_drift, cov=cov_factor, size=n_days)
+    rets = rng.multivariate_normal(
+        mean=base_drift, cov=cov_factor, size=n_days, method="cholesky"
+    )
     prices_arr = 100.0 * np.exp(np.cumsum(rets, axis=0))
     prices_df = pd.DataFrame(prices_arr, index=dates, columns=list(GOLDEN_TICKERS))
 

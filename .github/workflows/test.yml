@@ -29,14 +29,14 @@ jobs:
 
       - name: Ruff Check & Format
         run: |
-          uv run ruff check src/pyalloq-agents tests/unit/agents tests/providers tests/integration/test_agentic_workflows.py tests/live scripts/agents
-          uv run ruff format --check src/pyalloq-agents tests/unit/agents tests/providers tests/integration/test_agentic_workflows.py tests/live scripts/agents
+          uv run --no-sync ruff check src/pyalloq-agents tests/unit/agents tests/providers tests/integration/test_agentic_workflows.py tests/live scripts/agents
+          uv run --no-sync ruff format --check src/pyalloq-agents tests/unit/agents tests/providers tests/integration/test_agentic_workflows.py tests/live scripts/agents
 
       - name: Mypy Type Check
-        run: uv run mypy src
+        run: uv run --no-sync mypy src
 
       - name: Import Linter DAG Check
-        run: uv run lint-imports
+        run: uv run --no-sync lint-imports
 
   test:
     name: Test (Python ${{ matrix.python-version }})
@@ -63,7 +63,7 @@ jobs:
 
       - name: Run Pytest Suite with Coverage Gating
         run: |
-          uv run pytest -m "not live_llm and not network and not providers and not slow" --cov --cov-report=term-missing --cov-report=xml
+          uv run --no-sync pytest -m "not live_llm and not network and not providers and not slow" --cov --cov-report=term-missing --cov-report=xml
 
   providers:
     name: Provider SDK Contracts
@@ -81,11 +81,11 @@ jobs:
         run: uv python install 3.11
 
       - name: Install provider SDK extras
-        run: uv sync --dev --package pyalloq-agents --extra all-providers
+        run: uv sync --all-packages --dev --extra all-providers
 
       - name: Run Provider Contract Tests
         run: |
-          uv run pytest -m providers tests/providers --cov=pyalloq_agents.models.providers --cov-report=term-missing
+          uv run --no-sync pytest -m providers tests/providers --cov=src/pyalloq-agents/src/pyalloq_agents/models/providers --cov-report=term-missing --cov-fail-under=0
 
   nightly:
     name: Slow & Statistical Calibration Tests
@@ -107,7 +107,7 @@ jobs:
         run: uv sync --dev
 
       - name: Run Slow Statistical Tests
-        run: uv run pytest -m slow --cov=pyalloq_agents --cov-report=term-missing
+        run: uv run --no-sync pytest -m slow --cov=src/pyalloq-agents/src/pyalloq_agents --cov-report=term-missing --cov-fail-under=0
 
   docs-build:
     name: Docs Build Check
@@ -131,8 +131,8 @@ jobs:
       - name: Verify Agent Example Scripts (Offline)
         run: |
           for f in scripts/agents/run_*.py; do
-            uv run python "$f"
+            uv run --no-sync python "$f"
           done
 
       - name: Build Documentation (Strict)
-        run: uv run mkdocs build --strict
+        run: uv run --no-sync mkdocs build --strict

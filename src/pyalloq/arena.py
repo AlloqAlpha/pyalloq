@@ -16,6 +16,7 @@ from pyalloq_backtest import (
 )
 from pyalloq_core.data import MarketData
 from pyalloq_core.documents import DocumentCorpus
+from pyalloq_core.enums import ObjectiveFunction
 from pyalloq_core.pipeline import StrategyPipeline
 
 from pyalloq.classical import (
@@ -73,7 +74,9 @@ def build_unified_arena(
                 name="Markowitz_LW",
                 category="classical",
                 strategy=StrategyPipeline(
-                    allocator=MarkowitzAllocator(),
+                    allocator=MarkowitzAllocator(
+                        objective=ObjectiveFunction.MAX_RETURN
+                    ),
                     returns_estimator=EWMAReturnEstimator(),
                     cov_estimator=LedoitWolfShrinkage(),
                 ),
@@ -135,7 +138,7 @@ def build_unified_arena(
 
             meta_alloc = HierarchicalMetaRLAllocator(
                 base_allocators=[
-                    MarkowitzAllocator(),
+                    MarkowitzAllocator(objective=ObjectiveFunction.MAX_RETURN),
                     HRPAllocator(),
                     MultiPeriodMPCAllocator(horizon=3, backend="admm"),
                 ],
@@ -214,7 +217,9 @@ def build_unified_arena(
                 name="LLM_BlackLitterman",
                 category="agentic",
                 strategy=StrategyPipeline(
-                    allocator=MarkowitzAllocator(),
+                    allocator=MarkowitzAllocator(
+                        objective=ObjectiveFunction.MAX_RETURN
+                    ),
                     returns_estimator=BlackLittermanReturnEstimator(
                         cov_estimator=bl_cov, view_generator=bl_views
                     ),
@@ -246,7 +251,9 @@ def build_unified_arena(
                 name="Debate_BlackLitterman",
                 category="agentic",
                 strategy=StrategyPipeline(
-                    allocator=MarkowitzAllocator(),
+                    allocator=MarkowitzAllocator(
+                        objective=ObjectiveFunction.MAX_RETURN
+                    ),
                     returns_estimator=BlackLittermanReturnEstimator(
                         cov_estimator=deb_cov,
                         view_generator=DebateViewGenerator(debate),

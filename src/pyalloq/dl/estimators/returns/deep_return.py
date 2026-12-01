@@ -39,7 +39,8 @@ class DeepReturnEstimator(BaseReturnEstimator):
             horizon=1,
         )
 
-        x_tensor, _ = dataset[len(dataset) - 1]
+        item = dataset[len(dataset) - 1]
+        x_tensor = item[0]
         x_batch = x_tensor.unsqueeze(0).to(self.device)
 
         with torch.no_grad():
