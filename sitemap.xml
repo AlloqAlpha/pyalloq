@@ -2,174 +2,214 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://pyalloq.alloq-alpha.com/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://pyalloq.alloq-alpha.com/api/agents/</loc>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/api/backtest/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/api/core/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/api/data-connector/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/api/dl/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/api/estimators/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/api/features/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/api/optimizers/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/api/rl/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/api/simulation/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/api/viz/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/architecture/component-composition/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/architecture/data-and-execution-flows/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/architecture/extending-pyalloq/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/architecture/system-overview/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/concepts/building-blocks/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/concepts/market-data/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/concepts/swapping-components/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/getting-started/installation/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/getting-started/quickstart/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://pyalloq.alloq-alpha.com/mathematics/agentic-portfolio-optimization/</loc>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/mathematics/attribution-and-dsr/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/mathematics/deep-learning/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/mathematics/estimators/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/mathematics/graph-allocators/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/mathematics/monte-carlo-and-views/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/mathematics/multi-period-optimization/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/mathematics/notation-glossary/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/mathematics/portfolio-theory/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/mathematics/reinforcement-learning/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/mathematics/robust-and-regime-optimization/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/references/papers/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://pyalloq.alloq-alpha.com/user-guide/agent-observability/</loc>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://pyalloq.alloq-alpha.com/user-guide/agents-byom/</loc>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://pyalloq.alloq-alpha.com/user-guide/agents-concurrency/</loc>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://pyalloq.alloq-alpha.com/user-guide/agents-leakage-and-limitations/</loc>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://pyalloq.alloq-alpha.com/user-guide/agents/</loc>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/user-guide/allocators/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/user-guide/backtesting/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://pyalloq.alloq-alpha.com/user-guide/benchmark-arena/</loc>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://pyalloq.alloq-alpha.com/user-guide/code-evolution/</loc>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/user-guide/covariance-estimators/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/user-guide/data-connectors/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/user-guide/deep-learning/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
+    </url>
+    <url>
+         <loc>https://pyalloq.alloq-alpha.com/user-guide/document-corpus/</loc>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/user-guide/feature-engineering/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/user-guide/monte-carlo-simulation/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/user-guide/multi-period-optimization/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/user-guide/reinforcement-learning/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/user-guide/return-estimators/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/user-guide/strategy-pipeline/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
     <url>
          <loc>https://pyalloq.alloq-alpha.com/user-guide/visualization/</loc>
-         <lastmod>2026-11-23</lastmod>
+         <lastmod>2026-12-01</lastmod>
     </url>
 </urlset>

@@ -1127,6 +1127,22 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1510,6 +1526,230 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agentic Portfolio Optimization (pyalloq-agents)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/agents-byom/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bring Your Own Model (BYOM)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/agents-leakage-and-limitations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Leakage Controls &amp; Methodological Limitations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/agents-concurrency/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concurrency, Async Bridging &amp; Replay Cache
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/document-corpus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Point-in-Time Document Corpus Ingestion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/agent-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agentic Observability &amp; AgentTearSheet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/benchmark-arena/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unified Benchmark Arena
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/code-evolution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase 4: Autonomous Code Evolution Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1525,6 +1765,8 @@
   
     
     
+      
+        
       
         
       
@@ -1873,6 +2115,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mathematics/agentic-portfolio-optimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agentic Portfolio Optimization Mathematics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1981,6 +2251,8 @@
   
     
     
+      
+        
       
         
       
@@ -2329,6 +2601,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pyalloq-agents API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2499,7 +2799,7 @@
 <p>PyAlloq is structured as a <strong>7-package <code>uv</code> workspace</strong> built around strict separation of concerns, point-in-time (PIT) data immutability, and interface-driven composition. Every quantitative workflow — from classical Markowitz optimization to zero-shot foundation models, Differentiable KKT / Deep Learning policies, and Multiverse Reinforcement Learning — plugs into the same core contracts.</p>
 <hr />
 <h2 id="monorepo-package-dependency-graph">Monorepo Package Dependency Graph<a class="headerlink" href="#monorepo-package-dependency-graph" title="Permanent link">&para;</a></h2>
-<p>The workspace forms a clean Directed Acyclic Graph (DAG) rooted at <code>pyalloq-core</code>. No leaf package imports from sibling leaf packages; <code>pyalloq-viz</code> aggregates results from <code>core</code>, <code>backtest</code>, and <code>simulation</code>; and the top-level <code>pyalloq</code> umbrella package wires all 6 workspace packages together with the classical, ML, DL, and RL model libraries.</p>
+<p>The workspace forms a clean Directed Acyclic Graph (DAG) rooted at <code>pyalloq-core</code>. No leaf package imports from sibling leaf packages (except <code>pyalloq-agents</code>, which bridges <code>core</code>, <code>simulation</code>, and <code>backtest</code> without reverse dependencies); <code>pyalloq-viz</code> aggregates results from <code>core</code>, <code>backtest</code>, and <code>simulation</code>; and the top-level <code>pyalloq</code> umbrella package wires the workspace packages together with the classical, ML, DL, and RL model libraries.</p>
 <pre class="mermaid"><code>flowchart TB
     CORE["pyalloq-core\nData containers, ABC interfaces,\nStrategyPipeline, MonteCarloEngine,\nConformal &amp; Meta-Weighting, Discrete"]
 
@@ -2509,6 +2809,7 @@
     SIM["pyalloq-simulation\n8 Scenario Generators, FactorBackcastImputer,\nEntropyPooler, ScenarioEvaluator"]
 
     VIZ["pyalloq-viz\nInteractive Plotly Charts &amp;\n6 HTML Tear Sheets"]
+    AGENTS["pyalloq-agents\nBYOM LLM Views, Committees,\nRouters, PiT &amp; Evaluation"]
     SDK["pyalloq\nClassical &amp; ML Optimizers/Estimators,\nDeep Learning (pyalloq.dl), RL (pyalloq.rl)"]
 
     CORE --&gt; DC
@@ -2520,12 +2821,17 @@
     BT --&gt; VIZ
     SIM --&gt; VIZ
 
+    CORE --&gt; AGENTS
+    SIM --&gt; AGENTS
+    BT --&gt; AGENTS
+
     CORE --&gt; SDK
     DC --&gt; SDK
     FEAT --&gt; SDK
     BT --&gt; SDK
     SIM --&gt; SDK
-    VIZ --&gt; SDK</code></pre>
+    VIZ --&gt; SDK
+    AGENTS --&gt; SDK</code></pre>
 <h3 id="workspace-package-responsibilities">Workspace Package Responsibilities<a class="headerlink" href="#workspace-package-responsibilities" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -2541,13 +2847,13 @@
 <td><strong>Core</strong></td>
 <td><code>pyalloq-core</code></td>
 <td><em>None</em></td>
-<td><code>MarketData</code>, <code>ScenarioMarketData</code>, result dataclasses, enums, all <code>Base*</code> ABCs, <code>StrategyPipeline</code>, <code>MonteCarloEngine</code> (<code>ParallelMonteCarloEngine</code>), <code>DiscreteShareAllocator</code>, <code>ConformalPIDCalibrator</code>, <code>ConformalRiskController</code>, and online meta-weighting (<code>pyalloq_core.meta</code>).</td>
+<td><code>MarketData</code>, <code>ScenarioMarketData</code>, <code>TextDocument</code>, <code>DocumentCorpus</code>, <code>CausalityClock</code>, <code>AgentTrace</code> telemetry, result dataclasses, enums, all <code>Base*</code> ABCs, <code>StrategyPipeline</code>, <code>MonteCarloEngine</code> (<code>ParallelMonteCarloEngine</code>), <code>DiscreteShareAllocator</code>, <code>ConformalPIDCalibrator</code>, <code>ConformalRiskController</code>, and online meta-weighting (<code>pyalloq_core.meta</code>).</td>
 </tr>
 <tr>
 <td><strong>Data Connector</strong></td>
 <td><code>pyalloq-data-connector</code></td>
 <td><code>pyalloq-core</code></td>
-<td>Vendor-agnostic <code>BaseDataClient</code> adapters (<code>YahooFinanceClient</code>, <code>AlphaVantageClient</code>, <code>FinnhubClient</code>, <code>EODClient</code>) that fetch and normalize OHLCV feeds into <code>MarketData</code>.</td>
+<td>Vendor-agnostic <code>BaseDataClient</code> OHLCV feeds (<code>YahooFinanceClient</code>, <code>AlphaVantageClient</code>, <code>FinnhubClient</code>, <code>EODClient</code>) and PiT <code>BaseDocumentClient</code> adapters (<code>LocalDocumentClient</code>, <code>DocumentCorpusStore</code>, <code>SECEdgarDocumentClient</code> with optional <code>[edgar]</code>/<code>[parquet]</code>, <code>FinnhubNewsClient</code>, <code>AlphaVantageNewsClient</code>, <code>RSSDocumentClient</code>, <code>CompositeDocumentClient</code>).</td>
 </tr>
 <tr>
 <td><strong>Features</strong></td>
@@ -2559,7 +2865,7 @@
 <td><strong>Backtest</strong></td>
 <td><code>pyalloq-backtest</code></td>
 <td><code>pyalloq-core</code></td>
-<td><code>WalkForwardEngine</code>, rolling/expanding/purged splitters, <code>CPCVSplitter</code> &amp; <code>PBOEvaluator</code>, 4 transaction cost models, <code>PerformanceAttributor</code>, <code>MetricsTearSheet</code> (with DSR/MinTRL/FDR), and <code>MultiStrategyComparator</code>.</td>
+<td><code>WalkForwardEngine</code>, rolling/expanding/purged splitters, <code>CPCVSplitter</code> &amp; <code>PBOEvaluator</code>, 4 transaction cost models, <code>PerformanceAttributor</code>, <code>MetricsTearSheet</code> (with DSR/MinTRL/FDR/Ledoit-Wolf), <code>MultiStrategyComparator</code>, and <code>BenchmarkArena</code>.</td>
 </tr>
 <tr>
 <td><strong>Simulation</strong></td>
@@ -2571,13 +2877,19 @@
 <td><strong>Visualization</strong></td>
 <td><code>pyalloq-viz</code></td>
 <td><code>pyalloq-core</code>, <code>pyalloq-backtest</code>, <code>pyalloq-simulation</code></td>
-<td>Dark/light Plotly themes, specialized plotters (allocation, comparison, contagion, multi-period, regime, robustness, simulation), and 6 <code>BaseTearSheet</code> HTML dashboards.</td>
+<td>Dark/light Plotly themes, specialized plotters (allocation, comparison, contagion, multi-period, regime, robustness, simulation, agentic), and 7 <code>BaseTearSheet</code> HTML dashboards including <code>AgentTearSheet</code>.</td>
+</tr>
+<tr>
+<td><strong>Agentic Orchestration</strong></td>
+<td><code>pyalloq-agents</code></td>
+<td><code>pyalloq-core</code>, <code>pyalloq-simulation</code>, <code>pyalloq-backtest</code></td>
+<td>BYOM LLM adapters (<code>OpenAICompatibleAdapter</code>, native vendor SDKs), PiT causal gate &amp; SQLite WAL <code>ReplayCache</code>, BL/Entropy/NewsGraph translators, Sensible Screener &amp; Bounded Debate, Contest/Retrieval/Regime routers, TradeLens/CBS/Ledoit-Wolf evaluation, and Phase 4 sandboxed code evolution (<code>EvolutionEngine</code>).</td>
 </tr>
 <tr>
 <td><strong>SDK Umbrella</strong></td>
 <td><code>pyalloq</code></td>
-<td>All 6 workspace packages</td>
-<td><code>pyalloq.classical</code> (optimizers, return/cov/BL/relevance/Hawkes estimators), <code>pyalloq.ml</code> (HRP, Spectral HRP, HERC, NCO, B-HRP), <code>pyalloq.dl</code> (SetTransformer, STGAT, IPMO/DFL, JEPA, ApolloPFN/TimesFM/Timestral, Neural SDE), and <code>pyalloq.rl</code> (POMDP/Meta envs, SB3 &amp; SetTransformer PPO, Exploratory MV, Deep Hedging, Regime Gates).</td>
+<td>All workspace packages</td>
+<td><code>pyalloq.classical</code> (optimizers, return/cov/BL/relevance/Hawkes estimators), <code>pyalloq.ml</code> (HRP, Spectral HRP, HERC, NCO, B-HRP), <code>pyalloq.dl</code> (SetTransformer, STGAT, IPMO/DFL, JEPA, ApolloPFN/TimesFM/Timestral, Neural SDE), <code>pyalloq.rl</code> (POMDP/Meta envs, SB3 &amp; SetTransformer PPO, Exploratory MV, Deep Hedging, Regime Gates), and <code>pyalloq.arena</code> (<code>build_unified_arena</code>).</td>
 </tr>
 </tbody>
 </table>
