@@ -120,6 +120,38 @@
 
 ---
 
+### ledoit_wolf_sharpe_diff
+
+::: pyalloq_backtest.metrics.ledoit_wolf_sharpe_diff
+
+---
+
+### apply_holm_bonferroni
+
+::: pyalloq_backtest.metrics.apply_holm_bonferroni
+
+---
+
+## Unified Benchmark Arena
+
+### BenchmarkArena
+
+::: pyalloq_backtest.arena.BenchmarkArena
+
+---
+
+### ArenaEntry
+
+::: pyalloq_backtest.arena.ArenaEntry
+
+---
+
+### ArenaResult
+
+::: pyalloq_backtest.arena.ArenaResult
+
+---
+
 ## Performance Attribution & Frictional Drag Accounting
 
 ### PerformanceAttributor

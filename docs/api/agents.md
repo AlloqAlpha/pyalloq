@@ -37,8 +37,8 @@
 
 ## Point-in-Time Gate, Temporal Leakage & Replay Cache
 
-::: pyalloq_agents.pit.documents.TextDocument
-::: pyalloq_agents.pit.documents.DocumentCorpus
+> **Note:** `TextDocument` and `DocumentCorpus` are canonical in [`pyalloq_core.documents`](core.md#documents-agent-telemetry-contracts) and re-exported from `pyalloq_agents.pit.documents`.
+
 ::: pyalloq_agents.pit.documents.AgentMarketData
 ::: pyalloq_agents.pit.gate.PiTContextGate
 ::: pyalloq_agents.pit.gate.FrozenSnapshot
@@ -93,9 +93,22 @@
 ::: pyalloq_agents.evaluation.controls.LeaveOneOutAblator
 ::: pyalloq_agents.evaluation.diagnostics.MonteCarloNullEvaluator
 ::: pyalloq_agents.evaluation.diagnostics.CounterfactualPerturbationTester
-::: pyalloq_agents.evaluation.stats.ledoit_wolf_sharpe_diff
-::: pyalloq_agents.evaluation.stats.apply_holm_bonferroni
 ::: pyalloq_agents.evaluation.stress.AdversarialStressRunner
 ::: pyalloq_agents.evaluation.ledger.AuditLedger
 ::: pyalloq_agents.evaluation.sanitizer.PromptInjectionSanitizer
 ::: pyalloq_agents.testing.golden_corpus.build_golden_corpus
+
+## Phase 4: Autonomous Code Evolution Sandbox
+
+::: pyalloq_agents.evolution.ast_guard.ASTSafetyValidator
+::: pyalloq_agents.evolution.ast_guard.ASTSafetyReport
+::: pyalloq_agents.evolution.ast_guard.ast_structural_similarity
+::: pyalloq_agents.evolution.sandbox.BaseCodeSandbox
+::: pyalloq_agents.evolution.sandbox.SubprocessSandbox
+::: pyalloq_agents.evolution.sandbox.DockerSandbox
+::: pyalloq_agents.evolution.wrappers.SandboxedReturnEstimator
+::: pyalloq_agents.evolution.wrappers.SandboxedAllocator
+::: pyalloq_agents.evolution.engine.PromotionPolicy
+::: pyalloq_agents.evolution.engine.CandidateEvaluation
+::: pyalloq_agents.evolution.engine.EvolutionReport
+::: pyalloq_agents.evolution.engine.EvolutionEngine

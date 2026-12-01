@@ -290,6 +290,16 @@ class BayesianLLMRegimeDetector(BaseRegimeDetector):
         meta["belief_at_risk"] = bar
         meta["tempering_eta"] = self.tempering_eta
         meta["llm_regime_probs"] = [float(x) for x in llm_raw]
+        dec_ts = probs_df.index[-1] if not probs_df.empty else None
+        hard_val = int(np.argmax(p_post))
+        self.context.trace.record_regime(
+            decision_time=dec_ts,
+            regime_probs=tuple(float(x) for x in p_post),
+            prior_probs=tuple(float(x) for x in p_prior),
+            belief_at_risk=bar,
+            tempering_eta=self.tempering_eta,
+            hard_state=hard_val,
+        )
         return RegimeState(
             probs=probs_df,
             hard_state=hard_ser,

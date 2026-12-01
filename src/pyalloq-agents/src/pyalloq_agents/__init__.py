@@ -22,6 +22,16 @@ from pyalloq_agents.evaluation import (
     AgentBenchmarkSuite,
     run_agent_backtest,
 )
+from pyalloq_agents.evolution import (
+    ASTSafetyValidator,
+    DockerSandbox,
+    EvolutionEngine,
+    EvolutionReport,
+    PromotionPolicy,
+    SandboxedAllocator,
+    SandboxedReturnEstimator,
+    SubprocessSandbox,
+)
 from pyalloq_agents.models import (
     BaseModelAdapter,
     DeterministicTestModel,
@@ -76,6 +86,7 @@ if os.environ.get("PYALLOQ_AGENTS_SILENCE_EXPERIMENTAL", "").strip() not in (
     )
 
 __all__ = [
+    "ASTSafetyValidator",
     "AdversarialStressRunner",
     "AgentBenchmarkSuite",
     "AgentError",
@@ -88,8 +99,11 @@ __all__ = [
     "DebateViewGenerator",
     "DecisionClock",
     "DeterministicTestModel",
+    "DockerSandbox",
     "DocumentCorpus",
     "DrawdownCircuitBreakerAllocator",
+    "EvolutionEngine",
+    "EvolutionReport",
     "ExperimentalWarning",
     "FallbackPolicy",
     "FallbackReason",
@@ -100,12 +114,16 @@ __all__ = [
     "OpenAICompatibleAdapter",
     "OrdinalEntropyRankingViews",
     "PiTContextGate",
+    "PromotionPolicy",
     "RegimeStateActionController",
     "ReplayCache",
     "RetrievalLLMMetaStrategy",
+    "SandboxedAllocator",
+    "SandboxedReturnEstimator",
     "ScreenedPipeline",
     "SignedTrustSafetyWrapper",
     "SpecialistSpec",
+    "SubprocessSandbox",
     "TextDocument",
     "UsageLimits",
     "__version__",

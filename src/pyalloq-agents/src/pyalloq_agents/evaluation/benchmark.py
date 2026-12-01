@@ -136,6 +136,7 @@ def run_agent_backtest(
         "usage": ctx.usage_snapshot(),
         "contamination": asdict(contamination),
     }
+    res.metadata["agent_trace"] = ctx.trace
     return res
 
 
@@ -461,6 +462,17 @@ class AgentBenchmarkSuite:
             "usage": cand_ctx.usage_snapshot(),
             "contamination": asdict(contamination),
             "fallback_rates": fallback_rates,
+        }
+        cand_res.metadata["agent_trace"] = cand_ctx.trace
+        cand_res.metadata["tradelens_table"] = tradelens.aum_tier_table.copy()
+        cand_res.metadata["tradelens_decomposition"] = {
+            "p_sys_return": tradelens.p_sys_return,
+            "p_asset_return": tradelens.p_asset_return,
+            "p_timing_return": tradelens.p_timing_return,
+            "gross_total_return": tradelens.gross_total_return,
+            "llm_cost_usd": float(
+                audit_summaries[self.candidate_name].get("cost_usd", 0.0)
+            ),
         }
 
         return AgentBenchmarkReport(

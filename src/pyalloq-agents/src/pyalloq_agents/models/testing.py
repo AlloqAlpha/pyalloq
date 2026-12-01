@@ -375,6 +375,93 @@ class DeterministicTestModel(BaseModelAdapter):
                 }
             )
 
+        if output_schema.__name__ == "CodeCandidateProposal":
+            target_track = str(meta.get("target_track", "alpha"))
+            generation = int(meta.get("generation", 0))
+            variant = (sample_idx + eff_seed) % 3
+            lb = 5 + ((sample_idx * 7 + eff_seed) % 21)
+            if target_track == "weights":
+                if variant == 0:
+                    src = (
+                        "import numpy as np\n"
+                        "import pandas as pd\n\n"
+                        "def compute_weights(prices, cov, mu, features):\n"
+                        f"    mom = prices.pct_change({lb}).iloc[-1].fillna(0.0)\n"
+                        "    vol = cov.to_numpy(dtype=np.float64).diagonal()\n"
+                        "    inv_vol = 1.0 / np.sqrt(np.maximum(vol, 1e-6))\n"
+                        "    score = np.maximum(mom.to_numpy(dtype=np.float64), 0.0) * inv_vol\n"
+                        "    total = float(np.sum(score))\n"
+                        "    if total <= 1e-12:\n"
+                        "        return pd.Series(1.0 / len(prices.columns), index=prices.columns)\n"
+                        "    return pd.Series(score / total, index=prices.columns)\n"
+                    )
+                elif variant == 1:
+                    src = (
+                        "import numpy as np\n"
+                        "import pandas as pd\n\n"
+                        "def compute_weights(prices, cov, mu, features):\n"
+                        f"    ema = prices.pct_change().ewm(span={lb}).mean().iloc[-1].fillna(0.0)\n"
+                        "    mu_arr = mu.to_numpy(dtype=np.float64)\n"
+                        "    blend = 0.6 * np.maximum(mu_arr, 0.0) + 0.4 * np.maximum(ema.to_numpy(), 0.0)\n"
+                        "    s = float(np.sum(blend))\n"
+                        "    w = blend / s if s > 1e-12 else np.full(len(mu_arr), 1.0 / len(mu_arr))\n"
+                        "    return pd.Series(w, index=prices.columns)\n"
+                    )
+                else:
+                    src = (
+                        "import numpy as np\n"
+                        "import pandas as pd\n\n"
+                        "def compute_weights(prices, cov, mu, features):\n"
+                        f"    vol = prices.pct_change().rolling({lb}).std().iloc[-1].fillna(0.02)\n"
+                        "    rp = 1.0 / np.maximum(vol.to_numpy(dtype=np.float64), 1e-4)\n"
+                        "    tilt = np.exp(np.clip(mu.to_numpy(dtype=np.float64), -0.5, 0.5))\n"
+                        "    raw = rp * tilt\n"
+                        "    return pd.Series(raw / float(np.sum(raw)), index=prices.columns)\n"
+                    )
+                name = f"evolved_weights_g{generation}_v{variant}_{lb}"
+                hyp = f"Deterministic risk-adjusted weights variant {variant} with window {lb}."
+            else:
+                if variant == 0:
+                    src = (
+                        "import numpy as np\n"
+                        "import pandas as pd\n\n"
+                        "def compute_alpha(prices, features):\n"
+                        f"    rets = prices.pct_change({lb}).iloc[-1].fillna(0.0)\n"
+                        f"    vol = prices.pct_change().rolling({max(4, lb // 2 + 2)}).std().iloc[-1].replace(0.0, 1e-4).fillna(1e-4)\n"
+                        "    score = (rets / vol) * 0.05\n"
+                        "    return pd.Series(np.clip(score, -0.5, 0.5), index=prices.columns)\n"
+                    )
+                elif variant == 1:
+                    src = (
+                        "import numpy as np\n"
+                        "import pandas as pd\n\n"
+                        "def compute_alpha(prices, features):\n"
+                        f"    fast = prices.pct_change().ewm(span={max(3, lb // 2)}).mean().iloc[-1]\n"
+                        f"    slow = prices.pct_change().rolling({lb + 4}).mean().iloc[-1]\n"
+                        "    diff = (fast - slow).fillna(0.0)\n"
+                        "    return pd.Series(np.tanh(diff.to_numpy() * 10.0) * 0.15, index=prices.columns)\n"
+                    )
+                else:
+                    src = (
+                        "import numpy as np\n"
+                        "import pandas as pd\n\n"
+                        "def compute_alpha(prices, features):\n"
+                        f"    mean_ret = prices.pct_change().rolling({lb}).mean().iloc[-1].fillna(0.0)\n"
+                        "    ranked = mean_ret.rank(pct=True) - 0.5\n"
+                        "    return pd.Series(ranked * 0.25, index=prices.columns)\n"
+                    )
+                name = f"evolved_alpha_g{generation}_v{variant}_{lb}"
+                hyp = f"Deterministic momentum/volatility alpha variant {variant} with window {lb}."
+            return output_schema.model_validate(
+                {
+                    "name": name,
+                    "target_track": target_track,
+                    "hypothesis": hyp,
+                    "python_source": src,
+                    "expected_turnover_regime": "medium",
+                }
+            )
+
         raise SchemaValidationError(
             f"DeterministicTestModel has no default generator for {output_schema.__name__}.",
             component=self.model_id,

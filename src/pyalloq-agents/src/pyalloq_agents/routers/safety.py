@@ -132,7 +132,16 @@ class DrawdownCircuitBreakerAllocator(BaseAllocator):
                 )
 
         self.last_triggered_ = triggered
+        dec_ts = data.prices.index[-1] if not data.prices.empty else None
         if not triggered:
+            self.context.trace.record_safety(
+                decision_time=dec_ts,
+                component="DrawdownCircuitBreakerAllocator",
+                follow_weight=1.0,
+                reverse_weight=0.0,
+                safe_weight=0.0,
+                circuit_breaker_triggered=False,
+            )
             return prop_res
 
         safe_res = self.safe_allocator.allocate(
@@ -147,6 +156,15 @@ class DrawdownCircuitBreakerAllocator(BaseAllocator):
             prompt_template=None,
             reason=FallbackReason.DRAWDOWN_CIRCUIT_BREAKER,
             detail="; ".join(trigger_reasons),
+        )
+        self.context.trace.record_safety(
+            decision_time=dec_ts,
+            component="DrawdownCircuitBreakerAllocator",
+            follow_weight=0.0,
+            reverse_weight=0.0,
+            safe_weight=1.0,
+            circuit_breaker_triggered=True,
+            reasons=tuple(trigger_reasons),
         )
         meta = dict(safe_res.metadata)
         meta["circuit_breaker_triggered"] = True
@@ -319,6 +337,16 @@ class SignedTrustSafetyWrapper(BaseAllocator):
             "reverse": p_rev_eff,
             "safe": p_safe_eff,
         }
+        dec_ts = data.prices.index[-1] if not data.prices.empty else None
+        self.context.trace.record_safety(
+            decision_time=dec_ts,
+            component="SignedTrustSafetyWrapper",
+            follow_weight=p_follow_eff,
+            reverse_weight=p_rev_eff,
+            safe_weight=p_safe_eff,
+            collateral_trust=self._collateral_trust,
+            circuit_breaker_triggered=False,
+        )
         return OptimizationResult(
             weights=pd.Series(w_blend, index=assets, name="weights"),
             status="OPTIMAL_SIGNED_TRUST",

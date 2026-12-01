@@ -133,6 +133,10 @@ nav:
       - user-guide/agents-byom.md
       - user-guide/agents-leakage-and-limitations.md
       - user-guide/agents-concurrency.md
+      - user-guide/document-corpus.md
+      - user-guide/agent-observability.md
+      - user-guide/benchmark-arena.md
+      - user-guide/code-evolution.md
   - Mathematics:
       - mathematics/notation-glossary.md
       - mathematics/portfolio-theory.md

@@ -9,6 +9,10 @@ import pandas as pd
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from pyalloq_agents.evolution.schemas import (
+    CodeCandidateProposal,
+    EvolutionReflection,
+)
 from pyalloq_agents.schemas import (
     AnalystProposal,
     AssetDistribution,
@@ -47,6 +51,8 @@ ALL_OUTPUT_SCHEMAS = [
     IPSConstraintPatch,
     ContestJudgeScores,
     RetrievalExpertScores,
+    CodeCandidateProposal,
+    EvolutionReflection,
 ]
 
 

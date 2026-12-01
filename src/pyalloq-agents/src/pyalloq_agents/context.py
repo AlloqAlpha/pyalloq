@@ -6,6 +6,8 @@ import threading
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Self
 
+from pyalloq_core.telemetry import AgentTrace
+
 from pyalloq_agents._runtime import ProviderCircuitBreaker, TokenBucketRateLimiter
 from pyalloq_agents.config import (
     CircuitBreakerConfig,
@@ -52,6 +54,7 @@ class AgentRunContext:
     gate: PiTContextGate | None = None
     cache: ReplayCache | None = None
     ledger: AuditLedger | None = None
+    trace: AgentTrace = field(default_factory=AgentTrace)
     max_concurrency: int = 8
 
     # Internal thread-safe counters and runtime helpers
@@ -207,15 +210,17 @@ class AgentRunContext:
         *,
         gate: PiTContextGate | None = None,
         fresh_ledger: bool = True,
+        fresh_trace: bool = True,
     ) -> AgentRunContext:
         """Create an isolated context for parallel control/ablation runs.
 
         Shares configuration and cache settings (never mutable usage counters
-        or audit state unless ``fresh_ledger=False``).
+        or audit/trace state unless explicitly requested).
         """
         from pyalloq_agents.evaluation.ledger import AuditLedger
 
         new_ledger = AuditLedger() if fresh_ledger else self.ledger
+        new_trace = AgentTrace() if fresh_trace else self.trace
         return AgentRunContext(
             clock=self.clock,
             limits=self.limits,
@@ -229,6 +234,7 @@ class AgentRunContext:
             gate=gate if gate is not None else self.gate,
             cache=self.cache,
             ledger=new_ledger,
+            trace=new_trace,
             max_concurrency=self.max_concurrency,
         )
 
@@ -267,6 +273,7 @@ class AgentRunContext:
             "gate": self.gate,
             "cache": self.cache,
             "ledger": self.ledger,
+            "trace": self.trace,
             "max_concurrency": self.max_concurrency,
             "_requests_used": self._requests_used,
             "_input_tokens_used": self._input_tokens_used,
@@ -287,6 +294,7 @@ class AgentRunContext:
         self.gate = state["gate"]
         self.cache = state["cache"]
         self.ledger = state["ledger"]
+        self.trace = state.get("trace", AgentTrace())
         self.max_concurrency = state["max_concurrency"]
         self._lock = threading.RLock()
         self._rate_limiter = TokenBucketRateLimiter(self.rate_limit)

@@ -159,6 +159,36 @@ REGIME_EVIDENCE = PromptTemplate(
     user="Estimate regime probabilities across {n_regimes} regimes.\n\n{context}",
 )
 
+EVOLUTION_PROPOSE = PromptTemplate(
+    name="evolution_propose",
+    version="1.0.0",
+    system=(
+        "You synthesize pure, sandbox-safe Python quantitative functions using only numpy and "
+        "pandas (no I/O, no network, no subprocesses, no eval/exec, no dunder access). "
+        f"{_UNTRUSTED_GUARD}"
+    ),
+    user=(
+        "Generate candidate #{candidate_index} in generation {generation} for track "
+        "'{target_track}' on assets {assets}. Provide clean Python code defining the required "
+        "entry point."
+    ),
+)
+
+EVOLUTION_MUTATE = PromptTemplate(
+    name="evolution_mutate",
+    version="1.0.0",
+    system=(
+        "You mutate and improve an existing sandbox-safe quantitative Python function using "
+        "only numpy and pandas while preserving causality and avoiding overfitting. "
+        f"{_UNTRUSTED_GUARD}"
+    ),
+    user=(
+        "Mutate parent '{parent_name}' (Sharpe={parent_sharpe}, PBO={parent_pbo}) into "
+        "candidate #{candidate_index} in generation {generation} for track '{target_track}'.\n\n"
+        "Parent source:\n```python\n{parent_source}\n```"
+    ),
+)
+
 __all__ = [
     "BL_ASSET_VIEW",
     "BL_UNIVERSE_VIEWS",
@@ -166,6 +196,8 @@ __all__ = [
     "DEBATE_ANALYST",
     "DEBATE_CONTRADICTION_RETENTION",
     "DEBATE_CRITIQUE",
+    "EVOLUTION_MUTATE",
+    "EVOLUTION_PROPOSE",
     "IPS_CONSTRAINT_PATCH",
     "NEWS_GRAPH_EDGES",
     "ORDINAL_RANKING",

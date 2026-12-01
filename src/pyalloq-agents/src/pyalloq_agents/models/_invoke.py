@@ -63,6 +63,16 @@ def _record_success(
         fallback_reason=FallbackReason.NONE,
         injection_flags=snapshot.injection_flags,
     )
+    context.trace.record_audit(
+        decision_time=snapshot.decision_time_utc,
+        component=component,
+        input_tokens=resp.usage.input_tokens,
+        output_tokens=resp.usage.output_tokens,
+        cost_usd=float(cost_usd or 0.0),
+        cache_hit=resp.cache_hit,
+        fallback_reason=FallbackReason.NONE.value,
+        injection_flags_count=len(snapshot.injection_flags),
+    )
     context.telemetry.on_llm_end(
         component=component,
         model_id=resp.model_id,
@@ -101,6 +111,12 @@ def record_fallback(
         fallback_reason=reason,
         injection_flags=injection_flags,
         metadata={"detail": detail} if detail else {},
+    )
+    context.trace.record_audit(
+        decision_time=None,
+        component=component,
+        fallback_reason=reason.value,
+        injection_flags_count=len(injection_flags),
     )
     context.telemetry.on_fallback(
         component=component, reason=reason.value, detail=detail

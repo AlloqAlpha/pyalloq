@@ -123,7 +123,8 @@ module = [
     "google.*",
     "google.genai.*",
     "mistralai.*",
-    "transformers.*"
+    "transformers.*",
+    "edgar.*",
 ]
 ignore_missing_imports = true
 
@@ -190,7 +191,12 @@ filterwarnings = [
 ]
 
 [tool.importlinter]
-root_packages = ["pyalloq_agents"]
+root_packages = [
+  "pyalloq_agents",
+  "pyalloq_data_connector",
+  "pyalloq_viz",
+  "pyalloq_backtest",
+]
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
@@ -201,6 +207,16 @@ forbidden_modules = ["pyalloq"]
 ignore_imports = [
   "pyalloq_agents.translators.ips -> pyalloq",
 ]
+
+[[tool.importlinter.contracts]]
+name = "lower workspace packages must not import pyalloq_agents or pyalloq"
+type = "forbidden"
+source_modules = [
+  "pyalloq_data_connector",
+  "pyalloq_viz",
+  "pyalloq_backtest",
+]
+forbidden_modules = ["pyalloq_agents", "pyalloq"]
 
 [tool.coverage.run]
 source = [

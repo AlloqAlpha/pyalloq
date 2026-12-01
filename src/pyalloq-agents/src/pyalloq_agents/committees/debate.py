@@ -577,6 +577,15 @@ class BoundedDebateGraph:
                 )
             )
 
+        self.context.trace.record_debate(
+            decision_time=snapshot.decision_time_utc,
+            initial_jsd=jsd_0,
+            final_jsd=final_jsd,
+            round_jsds=tuple(r.jsd_value for r in rounds),
+            rounds_run=len(rounds),
+            sycophancy_collapsed=sycophancy,
+            specialist_roles=tuple(s.role for s in self.specialists),
+        )
         return DebateResult(
             final_proposals=tuple(current),
             round0_proposals=tuple(round0),
@@ -672,6 +681,15 @@ class BoundedDebateGraph:
                 )
             )
 
+        self.context.trace.record_debate(
+            decision_time=snapshot.decision_time_utc,
+            initial_jsd=jsd_0,
+            final_jsd=final_jsd,
+            round_jsds=tuple(r.jsd_value for r in rounds),
+            rounds_run=len(rounds),
+            sycophancy_collapsed=sycophancy,
+            specialist_roles=tuple(s.role for s in self.specialists),
+        )
         return DebateResult(
             final_proposals=tuple(current),
             round0_proposals=tuple(round0),
